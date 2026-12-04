@@ -4,7 +4,7 @@
  * Wind-Kompass mit Mittelwerten, Windrose, UV-Pyramide, Regen und Klimatage des Jahres.
  * https://github.com/muhkuh666/thor-weather-card
  */
-const CARD_VERSION = "1.11.2";
+const CARD_VERSION = "1.11.3";
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -3845,9 +3845,9 @@ class ThorWeatherCard extends HTMLElement {
       return `<div class="avg">
         <div class="avg-t">${esc(t.avg[k])}</div>
         <svg viewBox="0 0 120 120">${s}</svg>
-        <div class="avg-s">${st && ok(st.mean) ? `${esc(t.mean_dir)} <b>${Math.round(st.mean)}°</b>` : `<span class="muted">${esc(t.nodata)}</span>`}</div>
-        ${st && st.top >= 0 ? `<div class="avg-s">${esc(t.main_dir)} <b>${this._cardinal(st.top * 22.5)}</b></div>` : ""}
-        ${st && ok(st.R) ? `<div class="avg-s muted">${esc(t.steadiness)} ${Math.round(st.R * 100)} %</div>` : ""}
+        <div class="avg-s">${st && ok(st.mean) ? `<span>${esc(t.mean_dir)}</span> <b>${Math.round(st.mean)}°</b>` : `<span class="muted">${esc(t.nodata)}</span>`}</div>
+        ${st && st.top >= 0 ? `<div class="avg-s"><span>${esc(t.main_dir)}</span> <b>${this._cardinal(st.top * 22.5)}</b></div>` : ""}
+        ${st && ok(st.R) ? `<div class="avg-s muted"><span>${esc(t.steadiness)}</span> <span>${Math.round(st.R * 100)} %</span></div>` : ""}
       </div>`;
     });
     return `<div class="panel"><div class="panel-t">${esc(t.avg_title)}</div>
@@ -4316,7 +4316,9 @@ ha-card { padding: 12px 14px 14px; overflow: hidden; }
 .avg { text-align:center; border:1px solid var(--divider-color); border-radius: 10px; padding: 6px; }
 .avg svg { width:100%; max-width:150px; height:auto; }
 .avg-t { font-weight:500; font-size:.9em; }
-.avg-s { font-size:.8em; white-space:nowrap; }
+.avg { min-width:0; overflow:hidden; }
+.avg-s { font-size:.8em; display:flex; flex-wrap:wrap; justify-content:center; column-gap:4px; line-height:1.3; }
+.avg-s > * { white-space:nowrap; }
 .m-dir { font-size: 16px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--primary-text-color); paint-order: stroke; stroke: var(--card-background-color,#fff); stroke-width: 3px; }
 .m-spd { font-size: 10px; text-anchor: middle; dominant-baseline: central; fill: var(--primary-text-color); paint-order: stroke; stroke: var(--card-background-color,#fff); stroke-width: 3px; }
 .rose { width:100%; max-width: 380px; height:auto; display:block; margin: 0 auto; }
