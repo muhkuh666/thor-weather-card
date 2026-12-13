@@ -240,6 +240,7 @@ image_opacity: 0.55
 | `temp_gauge_min` / `temp_gauge_max` | `-25` / `40` | Scale of the temperature gauge (°C) |
 | `image`, `image_scale`, `image_rotation`, `image_opacity`, `image_clip` | | House image behind compass & wind rose – north of the image up |
 | `language` | `auto` | `auto`, `de`, `en` |
+| `theme` | `auto` | Color scheme: `auto` (follows the HA theme), `dark` or `light` (applies to this card only) |
 | `refresh_minutes` | `5` | How often the history is reloaded |
 
 ### Notes

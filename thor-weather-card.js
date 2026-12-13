@@ -4,7 +4,19 @@
  * Wind-Kompass mit Mittelwerten, Windrose, UV-Pyramide, Regen und Klimatage des Jahres.
  * https://github.com/muhkuh666/thor-weather-card
  */
-const CARD_VERSION = "1.11.3";
+const CARD_VERSION = "1.12.0";
+
+/* Farbschema: auto = HA-Theme, dark/light = fest nur für diese Karte */
+function thorThemeCss(t) {
+  if (t === "dark")
+    return `:host{--primary-text-color:#e6e8eb;--secondary-text-color:#9aa3ad;--card-background-color:#1c2026;--ha-card-background:#1c2026;--divider-color:rgba(255,255,255,.12);--secondary-background-color:#262b33;color-scheme:dark}
+      ha-card{background:#1c2026 !important;color:#e6e8eb}`;
+  if (t === "light")
+    return `:host{--primary-text-color:#1d2229;--secondary-text-color:#6b7480;--card-background-color:#ffffff;--ha-card-background:#ffffff;--divider-color:rgba(0,0,0,.1);--secondary-background-color:#eef0f3;color-scheme:light}
+      ha-card{background:#ffffff !important;color:#1d2229}`;
+  return "";
+}
+
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -53,6 +65,7 @@ const DEFAULTS = {
   default_tab: "now", // now | wind | rain | year
   tabs: ["now", "forecast", "sun", "pollen", "wind", "rain", "year", "climate", "air", "home"],
   language: "auto",
+  theme: "auto", // auto | dark | light
   // Bereiche
   show_hero: true,
   show_gauges: true,
@@ -1670,7 +1683,7 @@ class ThorWeatherCard extends HTMLElement {
       : "";
 
     const vars = `--thor-accent:${c.accent_color};--thor-blue:${c.wind_color};--thor-gust:${c.gust_color};--thor-needle:${c.needle_color};`;
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card style="${vars}">${header}${tabs}<div class="body">${body}</div></ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}${thorThemeCss(c.theme)}</style><ha-card style="${vars}">${header}${tabs}<div class="body">${body}</div></ha-card>`;
     const tb = this.shadowRoot.querySelector(".tabs"), on = tb?.querySelector(".tab.on");
     if (tb && on && (on.offsetLeft < tb.scrollLeft || on.offsetLeft + on.offsetWidth > tb.scrollLeft + tb.clientWidth)) tb.scrollLeft = on.offsetLeft - 20;
     this.shadowRoot.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
@@ -4499,7 +4512,7 @@ const ED = {
       uv_entity: "UV-Index", radiation_entity: "Sonnenstrahlung (W/m²)", illuminance_entity: "Helligkeit (lx)", sun_entity: "Sonnen-Entität",
       show_sun_arc: "Sonne & Mond (Bogen, Dämmerung, Mondauf-/-untergang)", show_sun_uv: "UV-Kurve, Dosis & Sonnenbrandzeit", show_radiation: "Strahlung & Sonnenschein", show_sun_chart: "Sonnenstunden je Tag",
       skin_type: "Hauttyp", sunshine_threshold: "Sonnenschein ab",
-      title: "Titel", icon: "Symbol", show_header: "Kopfzeile", layout: "Layout", default_tab: "Start-Reiter", tabs: "Reiter / Abschnitte", language: "Sprache",
+      title: "Titel", icon: "Symbol", show_header: "Kopfzeile", layout: "Layout", default_tab: "Start-Reiter", tabs: "Reiter / Abschnitte", language: "Sprache", theme: "Farbschema",
       show_hero: "Übersicht (Jetzt)", show_gauges: "Zeigerinstrumente", show_temps: "Temperatur-Kacheln", show_uv: "UV-Pyramide",
       show_compass: "Wind-Kompass", show_wind_averages: "Richtungs-Mittel (Stunde/Tag/Monat/Jahr)", show_windrose: "Windrose", show_wind_values: "Windwerte-Liste", windrose_metric: "Windrose: Darstellung", show_rose_metric_switch: "Windrose: Umschalter Häufigkeit/Geschw./Stärke", show_rose_now: "Windrose: aktueller Wind", show_moon_arc: "Sonne & Mond: Mond anzeigen", show_rose_solstices: "Sonnenbahn 21.6. / 21.12.", show_sky_compass: "Himmelskompass im Reiter Sonne", sky_on_compass: "Sonne & Mond auch auf dem Wind-Kompass", twilight: "Dämmerung", show_rose_sun: "Windrose: Sonne (Position & Tagesbahn)", show_rose_moon: "Windrose: Mond (Position & Bahn)",
       weather_entity: "Wetter-Entität (Vorhersage)", forecast_model: "Prognosemodell", hemisphere: "Halbkugel", forecast_hours: "Stunden in der Vorhersage", forecast_days: "Tage in der Vorhersage",
@@ -4558,7 +4571,7 @@ const ED = {
       wind_m: "Mittelwind", gust_m: "Böen", m_freq: "Häufigkeit", m_speed: "Geschwindigkeit", m_bft: "Stärke (Beaufort)", forecast: "Prognose",
       simple: "Einfach (Druck + Tendenz)", auto_loc: "Automatisch (Standort)", north: "Nordhalbkugel", south: "Südhalbkugel",
       skins: ["I – sehr hell", "II – hell", "III – mittel", "IV – oliv", "V – braun", "VI – dunkel"],
-      lang_auto: "Automatisch (HA-Sprache)", de: "Deutsch", en: "English", h24: "Letzte 24 Stunden", today: "Seit Mitternacht", auto: "Wie Sensor",
+      lang_auto: "Automatisch (HA-Sprache)", th_auto: "Automatisch (HA-Theme)", th_dark: "Dunkel", th_light: "Hell", de: "Deutsch", en: "English", h24: "Letzte 24 Stunden", today: "Seit Mitternacht", auto: "Wie Sensor",
     },
   },
   en: {
@@ -4573,7 +4586,7 @@ const ED = {
       uv_entity: "UV index", radiation_entity: "Solar radiation (W/m²)", illuminance_entity: "Illuminance (lx)", sun_entity: "Sun entity",
       show_sun_arc: "Sun & moon (arc, twilight, moonrise/-set)", show_sun_uv: "UV curve, dose & sunburn time", show_radiation: "Radiation & sunshine", show_sun_chart: "Sunshine hours per day",
       skin_type: "Skin type", sunshine_threshold: "Sunshine from",
-      title: "Title", icon: "Icon", show_header: "Header", layout: "Layout", default_tab: "Start tab", tabs: "Tabs / sections", language: "Language",
+      title: "Title", icon: "Icon", show_header: "Header", layout: "Layout", default_tab: "Start tab", tabs: "Tabs / sections", language: "Language", theme: "Color scheme",
       show_hero: "Overview (now)", show_gauges: "Dial gauges", show_temps: "Temperature tiles", show_uv: "UV pyramid",
       show_compass: "Wind compass", show_wind_averages: "Direction means (hour/day/month/year)", show_windrose: "Wind rose", show_wind_values: "Wind values list", windrose_metric: "Wind rose: display", show_rose_metric_switch: "Wind rose: frequency/speed/force switch", show_rose_now: "Wind rose: current wind", show_moon_arc: "Sun & moon: show moon", show_rose_solstices: "Sun path Jun 21 / Dec 21", show_sky_compass: "Sky compass in Sun tab", sky_on_compass: "Sun & moon also on the wind compass", twilight: "Twilight", show_rose_sun: "Wind rose: sun (position & daily path)", show_rose_moon: "Wind rose: moon (position & path)",
       weather_entity: "Weather entity (forecast)", forecast_model: "Forecast model", hemisphere: "Hemisphere", forecast_hours: "Hours in forecast", forecast_days: "Days in forecast",
@@ -4632,7 +4645,7 @@ const ED = {
       wind_m: "Mean wind", gust_m: "Gusts", m_freq: "Frequency", m_speed: "Speed", m_bft: "Force (Beaufort)", forecast: "Forecast",
       simple: "Simple (pressure + trend)", auto_loc: "Automatic (location)", north: "Northern hemisphere", south: "Southern hemisphere",
       skins: ["I – very fair", "II – fair", "III – medium", "IV – olive", "V – brown", "VI – dark"],
-      lang_auto: "Automatic (HA language)", de: "Deutsch", en: "English", h24: "Last 24 hours", today: "Since midnight", auto: "Same as sensor",
+      lang_auto: "Automatic (HA language)", th_auto: "Automatic (HA theme)", th_dark: "Dark", th_light: "Light", de: "Deutsch", en: "English", h24: "Last 24 hours", today: "Since midnight", auto: "Same as sensor",
     },
   },
 };
@@ -4753,6 +4766,7 @@ class ThorWeatherCardEditor extends HTMLElement {
           { name: "layout", selector: sel([["tabs", o.tabs], ["stack", o.stack]]) },
           { name: "default_tab", selector: sel(tabOpts) },
           { name: "language", selector: sel([["auto", o.lang_auto], ["de", o.de], ["en", o.en]]) },
+          { name: "theme", selector: sel([["auto", o.th_auto], ["dark", o.th_dark], ["light", o.th_light]]) },
           { name: "show_header", selector: bool },
         ]),
         { name: "tabs", selector: sel(tabOpts, true) },
