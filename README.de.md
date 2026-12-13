@@ -240,7 +240,7 @@ image_opacity: 0.55
 | `temp_gauge_min` / `temp_gauge_max` | `-25` / `40` | Skala des Temperatur-Instruments (°C) |
 | `image`, `image_scale`, `image_rotation`, `image_opacity`, `image_clip` | | Hausbild hinter Kompass & Windrose – Norden des Bildes nach oben |
 | `language` | `auto` | `auto`, `de`, `en` |
-| `theme` | `auto` | Farbschema: `auto` (folgt dem HA-Theme), `dark` (dunkel) oder `light` (hell) – gilt nur für diese Karte |
+| `theme` | `auto` | Farbschema: `auto` (HA-Theme), `light` (hell), `dark` (dunkel), `gold`, `aurora` (Nordlicht), `ember` (Glut), `inferno`, `muspel` (Muspelheim), `frost` (hell), `glacier` (Frost blau), `midnight` – gilt nur für diese Karte |
 | `refresh_minutes` | `5` | Wie oft der Verlauf neu geladen wird |
 
 ### Hinweise
