@@ -4,7 +4,7 @@
  * Wind-Kompass mit Mittelwerten, Windrose, UV-Pyramide, Regen und Klimatage des Jahres.
  * https://github.com/muhkuh666/thor-weather-card
  */
-const CARD_VERSION = "1.13.0";
+const CARD_VERSION = "1.14.0";
 
 /* Farbschemata der Kartenfamilie: auto = HA-Theme, sonst fest nur für diese Karte */
 const THOR_FAMILY = {
@@ -114,7 +114,10 @@ const DEFAULTS = {
   show_sky_compass: true,
   twilight: "civil", // civil | nautical | astronomical
   // Prognose
-  forecast_model: "zambretti", // zambretti | simple
+  forecast_model: "hybrid", // hybrid | zambretti | simple
+  openmeteo: true,
+  openmeteo_model: "icon_seamless",
+  show_om_forecast: true,
   hemisphere: "auto", // auto | north | south
   weather_entity: "",
   show_zambretti: true,
@@ -261,6 +264,17 @@ const T = {
       "Anfangs Schauer, dann Besserung", "Wechselhaft, Besserung", "Recht schön, Schauer wahrscheinlich", "Eher unbeständig, später aufklarend", "Unbeständig, wahrscheinlich Besserung", "Schauer mit Aufheiterungen",
       "Schauer, wird unbeständiger", "Wechselhaft, etwas Regen", "Unbeständig, kurze schöne Abschnitte", "Unbeständig, später Regen", "Unbeständig, etwas Regen", "Meist sehr unbeständig",
       "Zeitweise Regen, Verschlechterung", "Zeitweise Regen, sehr unbeständig", "Häufig Regen", "Regen, sehr unbeständig", "Stürmisch, evtl. Besserung", "Stürmisch, viel Regen"],
+    om: { title: "Umfassende Prognose", station: "deine Station", dry: "trocken", prob: "Wahrscheinlichkeit", temp_corr: "Temperatur (stationskorrigiert)", temp_model: "Modell roh", days: "Nächste Tage",
+      corr: "Abgleich mit deiner Station", src: "Wettermodell über Open-Meteo (CC BY 4.0), korrigiert mit den Messwerten deiner Station", no_loc: "Für die Prognose braucht Home Assistant einen Standort.", err: "Vorhersage nicht erreichbar",
+      p_today: "Heute", p_night: "Nacht", p_tonight: "Heute Nacht", p_tomorrow: "Morgen", p_after: "Übermorgen",
+      n_temp: "Deine Station ist {d} K {w} als das Modell (Median 24 h) – die Temperaturen sind entsprechend korrigiert.", warmer: "wärmer", colder: "kälter", n_press: "Luftdruck der Station weicht {d} hPa vom Modell ab – Höhenangabe der Station prüfen, falls dauerhaft.",
+      n_rain: "Die Station misst gerade Regen, das Modell nicht – die nächsten Stunden sind auf Regen angepasst.", n_fog: "Die Station meldet Nebel (Luft gesättigt, wenig Wind) – die nächsten Stunden sind auf Nebel angepasst.",
+      k: { thunder: "Gewitter", snow: "Schnee", snow_light: "Etwas Schnee", freezing: "Gefrierender Regen – Glätte", showers: "Kräftige Schauer", showers_light: "Einzelne Schauer", rain: "Regen", rain_light: "Etwas Regen", drizzle: "Nieselregen", fog: "Nebel", overcast: "Bedeckt", cloudy: "Wolkig", partly: "Heiter bis wolkig", clear: "Sonnig / klar" } },
+    hy: { model: "Zambretti + Messwerte", why: "Warum diese Prognose?", z_only: "Zambretti allein (nur Luftdruck)",
+      rain_cont: "Regen hält an", rain_better: "Regen, langsam Besserung", fc_rain: "Regen erwartet", drizzle: "Trüb mit Nieselregen", fog: "Nebel, trüb", fog_better: "Nebel oder Hochnebel, später freundlicher", hochnebel: "Trüb, Hochnebel",
+      r_rain_now: "Es regnet gerade ({rate}).", r_rain_3h: "{mm} mm Regen in den letzten 3 Stunden.", r_fc: "Wetter-Vorhersage: {mm} mm Regen in 12 h, Wahrscheinlichkeit bis {p} %.", r_fc_dry: "Wetter-Vorhersage: kein nennenswerter Regen in 12 h.",
+      r_fog: "Luft fast gesättigt: Temperatur nur {s} K über dem Taupunkt ({rh} % Feuchte) – Nebel oder tiefe Wolken.", r_inv: "Winter mit hohem Druck und feuchter Luft – typische Inversionslage mit Hochnebel; Zambretti überschätzt hier die Sonne.",
+      r_press: "Luftdruck {d} hPa in 3 h und {d24} hPa in 24 h – {w}.", w_better: "spricht für Besserung", w_worse: "spricht für Verschlechterung", w_steady: "Wetter bleibt eher, wie es ist" },
     fc_title: "Lokale Prognose", fc_model: "Modell", fc_next: "für die nächsten ~12 Stunden", fc_inputs: "Eingangswerte", season: "Jahreszeit", season_s: "Sommerhalbjahr", season_w: "Winterhalbjahr",
     wind_corr: "Windkorrektur", trend3h: "Tendenz 3 h", fc_need: "Für die Prognose wird ein Luftdruck-Sensor gebraucht.",
     press_chart: "Luftdruck – 24 h & Trend", press_extra: "Trend +6 h",
@@ -359,6 +373,17 @@ const T = {
       "Showery early, improving", "Changeable, mending", "Fairly fine, showers likely", "Rather unsettled, clearing later", "Unsettled, probably improving", "Showery, bright intervals",
       "Showery, becoming less settled", "Changeable, some rain", "Unsettled, short fine intervals", "Unsettled, rain later", "Unsettled, some rain", "Mostly very unsettled",
       "Occasional rain, worsening", "Rain at times, very unsettled", "Rain at frequent intervals", "Rain, very unsettled", "Stormy, may improve", "Stormy, much rain"],
+    om: { title: "Comprehensive forecast", station: "your station", dry: "dry", prob: "probability", temp_corr: "Temperature (station-corrected)", temp_model: "model raw", days: "Next days",
+      corr: "Checked against your station", src: "Weather model via Open-Meteo (CC BY 4.0), corrected with your station's readings", no_loc: "The forecast needs a location in Home Assistant.", err: "Forecast not reachable",
+      p_today: "Today", p_night: "Night", p_tonight: "Tonight", p_tomorrow: "Tomorrow", p_after: "Day after",
+      n_temp: "Your station is {d} K {w} than the model (24 h median) – temperatures are corrected accordingly.", warmer: "warmer", colder: "colder", n_press: "Station pressure differs by {d} hPa from the model – check the station's altitude setting if this persists.",
+      n_rain: "Your station measures rain but the model doesn't – the next hours are adjusted to rain.", n_fog: "Your station reports fog (saturated air, little wind) – the next hours are adjusted to fog.",
+      k: { thunder: "Thunderstorms", snow: "Snow", snow_light: "Some snow", freezing: "Freezing rain – ice", showers: "Heavy showers", showers_light: "Scattered showers", rain: "Rain", rain_light: "Some rain", drizzle: "Drizzle", fog: "Fog", overcast: "Overcast", cloudy: "Cloudy", partly: "Partly cloudy", clear: "Sunny / clear" } },
+    hy: { model: "Zambretti + observations", why: "Why this forecast?", z_only: "Zambretti alone (pressure only)",
+      rain_cont: "Rain continuing", rain_better: "Rain, slowly improving", fc_rain: "Rain expected", drizzle: "Dull with drizzle", fog: "Fog, dull", fog_better: "Fog or low cloud, brighter later", hochnebel: "Dull, low stratus",
+      r_rain_now: "It is raining right now ({rate}).", r_rain_3h: "{mm} mm of rain in the last 3 hours.", r_fc: "Weather forecast: {mm} mm of rain in 12 h, probability up to {p} %.", r_fc_dry: "Weather forecast: no significant rain in 12 h.",
+      r_fog: "Air almost saturated: temperature only {s} K above the dew point ({rh} % humidity) – fog or low cloud.", r_inv: "Winter with high pressure and moist air – typical inversion with low stratus; Zambretti overestimates sunshine here.",
+      r_press: "Pressure {d} hPa in 3 h and {d24} hPa in 24 h – {w}.", w_better: "points to improvement", w_worse: "points to deterioration", w_steady: "weather tends to stay as it is" },
     fc_title: "Local forecast", fc_model: "Model", fc_next: "for the next ~12 hours", fc_inputs: "Inputs", season: "Season", season_s: "summer half", season_w: "winter half",
     wind_corr: "Wind correction", trend3h: "Trend 3 h", fc_need: "The forecast needs a pressure sensor.",
     press_chart: "Pressure – 24 h & trend", press_extra: "trend +6 h",
@@ -708,6 +733,21 @@ const hexToRgb = (h) => {
 };
 const rgbToHex = (a) => "#" + a.map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("");
 const COLOR_KEYS = ["accent_color", "wind_color", "gust_color", "needle_color"];
+/** WMO-Wettercode → HA-Zustand */
+function wmoCond(code, day) {
+  if (code === 0 || code === 1) return day ? "sunny" : "clear-night";
+  if (code === 2) return "partlycloudy";
+  if (code === 3) return "cloudy";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 51 && code <= 57) return "rainy";
+  if (code === 61 || code === 63 || code === 80 || code === 81) return "rainy";
+  if (code === 65 || code === 82) return "pouring";
+  if (code === 66 || code === 67) return "snowy-rainy";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snowy";
+  if (code >= 95) return "lightning-rainy";
+  return "cloudy";
+}
+const OM_ICON = { thunder: "mdi:weather-lightning-rainy", snow: "mdi:weather-snowy-heavy", snow_light: "mdi:weather-snowy", freezing: "mdi:weather-snowy-rainy", showers: "mdi:weather-pouring", showers_light: "mdi:weather-partly-rainy", rain: "mdi:weather-pouring", rain_light: "mdi:weather-rainy", drizzle: "mdi:weather-hazy", fog: "mdi:weather-fog", overcast: "mdi:weather-cloudy", cloudy: "mdi:weather-partly-cloudy", partly: "mdi:weather-partly-cloudy", clear: "mdi:weather-sunny", clear_night: "mdi:weather-night", partly_night: "mdi:weather-night-partly-cloudy" };
 const WX_ICON = { "clear-night": "mdi:weather-night", cloudy: "mdi:weather-cloudy", exceptional: "mdi:alert-circle-outline", fog: "mdi:weather-fog", hail: "mdi:weather-hail", lightning: "mdi:weather-lightning", "lightning-rainy": "mdi:weather-lightning-rainy", partlycloudy: "mdi:weather-partly-cloudy", pouring: "mdi:weather-pouring", rainy: "mdi:weather-rainy", snowy: "mdi:weather-snowy", "snowy-rainy": "mdi:weather-snowy-rainy", sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant" };
 
 /* ------------------------------------------------------ Sonnenstand (NOAA) */
@@ -1453,6 +1493,8 @@ class ThorWeatherCard extends HTMLElement {
         hist[k] = this._points(raw, k);
       }
       this._hist = hist;
+      if (this._omRaw) this._buildOM();
+      this._fetchOM();
       const pIds = c.show_pollen_history && c.tabs.includes("pollen") ? this._pollenIds() : [];
       if (pIds.length) {
         try {
@@ -1573,6 +1615,55 @@ class ThorWeatherCard extends HTMLElement {
     const useDir = ok(dir) && !(ok(kmh) && kmh < 1);
     const z = zambretti(pr.p, trend, useDir ? dir : NaN, new Date().getMonth() + 1, south);
     return { ...z, p: pr.p, d: pr.d, trend, dir: useDir ? dir : NaN, south, text: this._t.z[z.idx], icon: Z_ICON(z.idx) };
+  }
+
+  /** Zambretti abgeglichen mit dem aktuellen Wetter: Regen, Nebel/Hochnebel, Wetter-Vorhersage */
+  _hybrid() {
+    const z = this._zambretti();
+    if (!z) return null;
+    const t = this._t, h = t.hy;
+    const now = Date.now();
+    const why = [];
+    const T = this._toC(this._val("outdoor_temp_entity"));
+    const rh = this._val("humidity_entity");
+    const td = this._dewC();
+    const spread = ok(T) && ok(td) ? T - td : NaN;
+    const kmh = this._kmh("wind_speed_entity");
+    const rate = this._val("rain_rate_entity");
+    const raining = this._isRaining();
+    const rain3 = this._config.rain_total_entity ? this._rainSince(now - 3 * HOUR) : NaN;
+    const wet3 = ok(rain3) && rain3 >= 0.3;
+    const pp = this._series("pressure_entity");
+    const p24 = valueAt(pp, now - DAY);
+    const d24 = ok(z.p) && ok(p24) ? z.p - p24 : NaN;
+    // Vorhersage der Wetter-Entität (nächste 12 h)
+    const next = this._fcH().filter((f) => { const x = Date.parse(f.datetime); return x > now - HOUR && x <= now + 12 * HOUR; });
+    const fcMm = next.reduce((a, f) => a + (ok(num(f.precipitation)) ? num(f.precipitation) : 0), 0);
+    const fcP = Math.max(0, ...next.map((f) => num(f.precipitation_probability)).filter(ok));
+    const fcRain = next.length && (fcMm >= 1 || fcP >= 60);
+    let key = null, icon = z.icon, idx = z.idx;
+    const rising = ok(z.d) && z.d >= 0.5;
+    if (raining || wet3) {
+      key = rising && z.idx <= 12 ? "rain_better" : "rain_cont";
+      icon = key === "rain_better" ? "mdi:weather-partly-rainy" : "mdi:weather-rainy";
+      idx = Math.max(idx, key === "rain_better" ? 12 : 18);
+    } else if (fcRain) {
+      key = "fc_rain"; icon = "mdi:weather-rainy"; idx = Math.max(idx, 15);
+    } else if (ok(spread) && spread < 1 && (!ok(kmh) || kmh < 10)) {
+      key = ok(rain3) && rain3 > 0 ? "drizzle" : z.idx <= 9 ? "fog_better" : "fog";
+      icon = key === "drizzle" ? "mdi:weather-hazy" : "mdi:weather-fog"; idx = Math.max(idx, 10);
+    } else if (!z.summer && z.p >= 1015 && ok(spread) && spread < 2.5 && z.trend !== 2) {
+      key = "hochnebel"; icon = "mdi:weather-cloudy"; idx = Math.max(idx, 9);
+    }
+    // Begründung
+    if (raining) why.push(["mdi:weather-pouring", h.r_rain_now.replace("{rate}", ok(rate) ? `${this._fmt(rate, 1)} ${this._unit("rain_rate_entity") || "mm/h"}` : t.raining)]);
+    if (ok(rain3) && rain3 > 0) why.push(["mdi:weather-rainy", h.r_rain_3h.replace("{mm}", this._fmt(rain3, 1))]);
+    if (next.length) why.push(["mdi:crystal-ball", fcRain ? h.r_fc.replace("{mm}", this._fmt(fcMm, 1)).replace("{p}", Math.round(fcP)) : h.r_fc_dry]);
+    if (ok(spread) && spread < 2.5) why.push(["mdi:weather-fog", h.r_fog.replace("{s}", this._fmt(spread, 1)).replace("{rh}", this._fmt(rh, 0))]);
+    if (key === "hochnebel" || (key && key.startsWith("fog") && !z.summer && z.p >= 1015)) why.push(["mdi:weather-cloudy", h.r_inv]);
+    if (ok(z.d)) why.push([z.d >= 0.5 ? "mdi:trending-up" : z.d <= -0.5 ? "mdi:trending-down" : "mdi:trending-neutral",
+      h.r_press.replace("{d}", `${z.d > 0 ? "+" : ""}${this._fmt(z.d, 1)}`).replace("{d24}", ok(d24) ? `${d24 > 0 ? "+" : ""}${this._fmt(d24, 1)}` : "–").replace("{w}", z.trend === 1 || (ok(d24) && d24 >= 4) ? h.w_better : z.trend === 2 || (ok(d24) && d24 <= -4) ? h.w_worse : h.w_steady)]);
+    return { ...z, key, idx, text: key ? h[key] : z.text, icon, why, zText: z.text, zIdx: z.idx };
   }
 
   _forecast(p, d) {
@@ -1755,6 +1846,7 @@ class ThorWeatherCard extends HTMLElement {
       if (c.show_uv && c.uv_entity) parts.push(this._uv());
     } else if (tab === "forecast") {
       if (c.show_zambretti) parts.push(this._zambrettiPanel());
+      if (c.show_om_forecast && c.openmeteo) parts.push(this._omForecast());
       if (c.show_pressure_chart && c.pressure_entity) parts.push(this._pressureChart());
       if (c.show_risks) parts.push(this._risks());
       if (c.show_night_frost && c.outdoor_temp_entity) parts.push(this._nightFrost());
@@ -1815,12 +1907,12 @@ class ThorWeatherCard extends HTMLElement {
     const feels = c.feels_like_entity ? this._val("feels_like_entity") : this._fromC(feelsLikeC(tc, rh, kmh));
     const dew = c.dew_point_entity ? this._val("dew_point_entity") : this._fromC(dewPointC(tc, rh));
     const pr = this._pressureTrend();
-    const zb = c.forecast_model === "zambretti" ? this._zambretti() : null;
+    const zb = c.forecast_model === "hybrid" ? this._hybrid() : c.forecast_model === "zambretti" ? this._zambretti() : null;
     const fc = this._forecast(pr.p, pr.d);
     const raining = this._isRaining();
     const tk = this._trendKey(pr.d);
     const arrow = tk ? (tk.startsWith("rise") ? (tk === "rise_slow" ? "↗" : "↑") : tk.startsWith("fall") ? (tk === "fall_slow" ? "↘" : "↓") : "→") : "";
-    const icon = raining ? "mdi:weather-pouring" : zb ? zb.icon : fc === "storm" ? "mdi:weather-lightning-rainy" : fc === "rain" ? "mdi:weather-rainy" : fc === "worse" || fc === "unsettled" ? "mdi:weather-partly-cloudy" : "mdi:weather-sunny";
+    const icon = zb && zb.key ? zb.icon : raining ? "mdi:weather-pouring" : zb ? zb.icon : fc === "storm" ? "mdi:weather-lightning-rainy" : fc === "rain" ? "mdi:weather-rainy" : fc === "worse" || fc === "unsettled" ? "mdi:weather-partly-cloudy" : "mdi:weather-sunny";
     const unit = this._tempUnit();
     const chips = [];
     if (ok(feels) && (c.feels_like_entity || Math.abs(feels - T0) >= 0.5)) chips.push(this._chip("mdi:thermometer-lines", t.feels, `${this._fmt(feels)} ${unit}`, c.feels_like_entity ? "feels_like_entity" : ""));
@@ -1854,7 +1946,7 @@ class ThorWeatherCard extends HTMLElement {
         <ha-icon class="hero-icon" icon="${icon}" style="color:${raining ? "#38bdf8" : ok(tc) ? tempColor(tc) : "var(--primary-color)"}"></ha-icon>
         <div>
           <div class="hero-temp">${this._fmt(T0)}<span class="u">${esc(unit)}</span></div>
-          ${fc ? `<div class="hero-fc">${esc(raining ? t.raining : zb ? zb.text : t.fc[fc])}${tk ? ` <span class="muted">· ${esc(t.pressure)} ${esc(t.trend[tk])}</span>` : ""}</div>` : ""}
+          ${fc ? `<div class="hero-fc">${esc(zb ? zb.text : raining ? t.raining : t.fc[fc])}${tk ? ` <span class="muted">· ${esc(t.pressure)} ${esc(t.trend[tk])}</span>` : ""}</div>` : ""}
         </div>
       </div>
       <div class="chips">${chips.join("")}</div>
@@ -2105,18 +2197,229 @@ class ThorWeatherCard extends HTMLElement {
     </div>`;
   }
 
+  /* ------------------------------------------- Umfassende Prognose (Modell + Station) */
+
+  /** Stündliche Vorhersage: Wetter-Entität, sonst Open-Meteo */
+  _fcH() {
+    return this._fc?.hourly?.length ? this._fc.hourly : this._om?.hourlyFc || [];
+  }
+
+  _fcD() {
+    return this._fc?.daily?.length ? this._fc.daily : this._om?.dailyFc || [];
+  }
+
+  async _fetchOM() {
+    const c = this._config;
+    if (!c.openmeteo || !this._hass) return;
+    const loc = this._loc();
+    if (!loc) return;
+    if (this._omAt && Date.now() - this._omAt < 30 * 60000 && this._omModel === c.openmeteo_model) return;
+    this._omAt = Date.now();
+    this._omModel = c.openmeteo_model;
+    // Koordinaten auf ~1 km gerundet
+    const lat = loc.lat.toFixed(2), lon = loc.lon.toFixed(2);
+    const hourly = "temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day";
+    const daily = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_gusts_10m_max";
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=${hourly}&daily=${daily}&past_days=1&forecast_days=7&timezone=auto&timeformat=unixtime&wind_speed_unit=kmh&models=${encodeURIComponent(c.openmeteo_model || "best_match")}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      this._omRaw = j;
+      this._omErr = null;
+      this._buildOM();
+      this._queueRender();
+    } catch (e) {
+      this._omErr = String(e.message || e);
+      this._omAt = Date.now() - 25 * 60000; // in 5 Minuten erneut
+      this._queueRender();
+    }
+  }
+
+  /** Modell mit der Station korrigieren: Temperatur-Bias, Regen-Nowcast, Nebel */
+  _buildOM() {
+    const j = this._omRaw;
+    if (!j?.hourly?.time) return;
+    const H = j.hourly, n = H.time.length;
+    const now = Date.now();
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      rows.push({
+        t: H.time[i] * 1000, temp: H.temperature_2m[i], rh: H.relative_humidity_2m[i], td: H.dew_point_2m[i],
+        pr: H.precipitation[i] ?? 0, pp: H.precipitation_probability?.[i], code: H.weather_code[i], cc: H.cloud_cover[i],
+        p: H.pressure_msl[i], ws: H.wind_speed_10m[i], wd: H.wind_direction_10m[i], wg: H.wind_gusts_10m[i], day: H.is_day?.[i],
+      });
+    }
+    // Temperatur- und Druck-Bias aus den letzten 24 h (Station − Modell)
+    const tp = this._series("outdoor_temp_entity"), pp = this._series("pressure_entity");
+    const dT = [], dP = [];
+    for (const r of rows) {
+      if (r.t > now || r.t < now - DAY) continue;
+      const st = this._toC(valueAt(tp, r.t));
+      if (ok(st) && ok(r.temp)) dT.push(st - r.temp);
+      const sp = valueAt(pp, r.t);
+      if (ok(sp) && ok(r.p)) dP.push(sp - r.p);
+    }
+    const med = (a) => { if (a.length < 6) return NaN; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+    const tBias = clamp(med(dT), -6, 6), pBias = med(dP);
+    // Regen- und Nebel-Nowcast aus der Station
+    const raining = this._isRaining();
+    const rate = this._rainMm(this._val("rain_rate_entity"));
+    const T = this._toC(this._val("outdoor_temp_entity"));
+    const td = this._dewC();
+    const spread = ok(T) && ok(td) ? T - td : NaN;
+    const kmh = this._kmh("wind_speed_entity");
+    const notes = [];
+    let nowcastRain = false, nowcastFog = false;
+    for (const r of rows) {
+      const h = (r.t - now) / HOUR;
+      r.tempRaw = r.temp;
+      if (h > -1 && ok(tBias)) r.temp = r.temp + tBias * Math.max(0.3, 1 - Math.max(0, h) / 48 * 0.7);
+      if (h > -1 && h < 2 && raining) {
+        const want = ok(rate) && rate > 0 ? rate * (h < 1 ? 1 : 0.5) : h < 1 ? 0.3 : 0.15;
+        if ((r.pr || 0) < want) { r.pr = want; r.pp = Math.max(r.pp || 0, h < 1 ? 95 : 70); if (!(r.code >= 51)) r.code = 61; nowcastRain = true; }
+      }
+      if (h > -1 && h < 3 && ok(spread) && spread < 1 && (!ok(kmh) || kmh < 10) && r.code <= 3 && !(r.pr > 0.1)) { r.code = 45; nowcastFog = true; }
+    }
+    if (ok(tBias) && Math.abs(tBias) >= 0.3) notes.push(["mdi:thermometer", this._t.om.n_temp.replace("{d}", this._fmt(Math.abs(tBias), 1)).replace("{w}", tBias > 0 ? this._t.om.warmer : this._t.om.colder)]);
+    if (ok(pBias) && Math.abs(pBias) >= 0.5) notes.push(["mdi:gauge", this._t.om.n_press.replace("{d}", `${pBias > 0 ? "+" : ""}${this._fmt(pBias, 1)}`)]);
+    if (nowcastRain) notes.push(["mdi:weather-pouring", this._t.om.n_rain]);
+    if (nowcastFog) notes.push(["mdi:weather-fog", this._t.om.n_fog]);
+    // Tageswerte (Min/Max mit halbem Bias)
+    const D = j.daily || {};
+    const days = (D.time || []).map((tt, i) => ({
+      t: tt * 1000, code: D.weather_code[i], tmax: D.temperature_2m_max[i] + (ok(tBias) ? tBias * 0.5 : 0), tmin: D.temperature_2m_min[i] + (ok(tBias) ? tBias * 0.5 : 0),
+      pr: D.precipitation_sum[i], pp: D.precipitation_probability_max?.[i], sun: D.sunshine_duration?.[i], gust: D.wind_gusts_10m_max?.[i],
+    }));
+    const cond = (r) => wmoCond(r.code, r.day !== 0);
+    this._om = {
+      rows, days, tBias, pBias, notes, at: Date.now(),
+      hourlyFc: rows.filter((r) => r.t >= now - HOUR).map((r) => ({ datetime: new Date(r.t).toISOString(), temperature: r.temp, precipitation: r.pr, precipitation_probability: r.pp, condition: cond(r), wind_speed: r.ws, wind_bearing: r.wd, cloud_coverage: r.cc })),
+      dailyFc: days.filter((d) => d.t >= new Date().setHours(0, 0, 0, 0)).map((d) => ({ datetime: new Date(d.t).toISOString(), temperature: d.tmax, templow: d.tmin, precipitation: d.pr, precipitation_probability: d.pp, condition: wmoCond(d.code, true) })),
+    };
+  }
+
+  /** Zusammenfassung eines Zeitraums */
+  _omPeriod(from, to) {
+    const rs = (this._om?.rows || []).filter((r) => r.t >= from && r.t < to);
+    if (!rs.length) return null;
+    const pr = rs.reduce((a, r) => a + (r.pr || 0), 0);
+    const pp = Math.max(0, ...rs.map((r) => r.pp).filter(ok));
+    const tmin = Math.min(...rs.map((r) => r.temp)), tmax = Math.max(...rs.map((r) => r.temp));
+    const gust = Math.max(...rs.map((r) => r.wg).filter(ok));
+    const cc = rs.reduce((a, r) => a + (r.cc || 0), 0) / rs.length;
+    const codes = rs.map((r) => r.code);
+    const has = (f) => codes.some(f);
+    const fogH = codes.filter((x) => x === 45 || x === 48).length;
+    let key;
+    if (has((x) => x >= 95)) key = "thunder";
+    else if (has((x) => (x >= 71 && x <= 77) || x === 85 || x === 86)) key = pr >= 0.5 ? "snow" : "snow_light";
+    else if (has((x) => x === 56 || x === 57 || x === 66 || x === 67)) key = "freezing";
+    else if (pr >= 3) key = has((x) => x >= 80 && x <= 82) ? "showers" : "rain";
+    else if (pr >= 0.3) key = has((x) => x >= 80 && x <= 82) ? "showers_light" : "rain_light";
+    else if (has((x) => x >= 51 && x <= 55)) key = "drizzle";
+    else if (fogH >= rs.length / 3) key = "fog";
+    else key = cc >= 85 ? "overcast" : cc >= 55 ? "cloudy" : cc >= 25 ? "partly" : "clear";
+    const night = rs.every((r) => r.day === 0);
+    return { key, pr, pp, tmin, tmax, gust, cc, night, icon: OM_ICON[key === "clear" && night ? "clear_night" : key === "partly" && night ? "partly_night" : key] };
+  }
+
+  _omForecast() {
+    const c = this._config;
+    const t = this._t, o = t.om;
+    if (!c.openmeteo) return "";
+    if (!this._loc()) return `<div class="panel"><div class="panel-t">${esc(o.title)}</div><div class="empty small">${esc(o.no_loc)}</div></div>`;
+    if (!this._om) return `<div class="panel"><div class="panel-t">${esc(o.title)}</div><div class="empty small">${esc(this._omErr ? `${o.err}: ${this._omErr}` : t.loading)}</div></div>`;
+    const now = Date.now();
+    const d0 = new Date().setHours(0, 0, 0, 0);
+    const at = (d, h) => new Date(d).setHours(h, 0, 0, 0);
+    const tomorrow = d0 + DAY + 2 * HOUR, after = d0 + 2 * DAY + 2 * HOUR;
+    const periods = [];
+    const hourNow = new Date().getHours();
+    if (hourNow < 18) periods.push([o.p_today, now, at(d0, 18)]);
+    periods.push([hourNow >= 18 || hourNow < 6 ? o.p_tonight : o.p_night, hourNow < 6 ? now : Math.max(now, at(d0, 18)), hourNow < 6 ? at(d0, 6) : at(tomorrow, 6)]);
+    periods.push([o.p_tomorrow, at(tomorrow, 6), at(tomorrow, 18)]);
+    periods.push([o.p_after, at(after, 6), at(after, 18)]);
+    const u = this._tempUnit();
+    const cards = periods.map(([lbl, a, b]) => {
+      const p = this._omPeriod(a, b);
+      if (!p) return "";
+      const g = ok(p.gust) && p.gust >= 40 ? ` · ${esc(t.gusts)} ${this._speed(p.gust).v} ${this._speed(p.gust).u}` : "";
+      return `<div class="omp"><div class="small muted">${esc(lbl)}</div><ha-icon icon="${p.icon}"></ha-icon>
+        <div class="omt">${esc(o.k[p.key])}</div>
+        <div class="small"><b>${this._fmt(this._fromC(p.tmin), 0)}…${this._fmt(this._fromC(p.tmax), 0)} ${esc(u)}</b></div>
+        <div class="small" style="color:${p.pr >= 0.3 ? "#3b82f6" : "var(--secondary-text-color)"}">${p.pr >= 0.1 ? `${this._fmt(p.pr, 1)} mm` : o.dry}${ok(p.pp) && p.pp > 0 ? ` · ${Math.round(p.pp)} %` : ""}${g}</div></div>`;
+    }).join("");
+    // 48-h-Diagramm: Temperatur (korrigiert / Modell) und Niederschlag
+    const rows = this._om.rows.filter((r) => r.t >= now - HOUR && r.t <= now + 48 * HOUR);
+    let chart = "";
+    if (rows.length > 4) {
+      const W = 320, Hh = 140, L = 26, top = 10, bot = 18, pTop = 92;
+      const X = (tt) => L + ((tt - rows[0].t) / (rows[rows.length - 1].t - rows[0].t)) * (W - L - 4);
+      const temps = rows.flatMap((r) => [r.temp, r.tempRaw]).filter(ok);
+      let lo = Math.floor(Math.min(...temps) - 1), hi = Math.ceil(Math.max(...temps) + 1);
+      if (hi - lo < 6) { const m = (hi + lo) / 2; lo = Math.floor(m - 3); hi = Math.ceil(m + 3); }
+      const Y = (v) => top + (1 - (v - lo) / (hi - lo)) * (pTop - top - 8);
+      const mxP = Math.max(2, ...rows.map((r) => r.pr || 0));
+      const YP = (v) => Hh - bot - (v / mxP) * (Hh - bot - pTop);
+      let s = "";
+      const step = hi - lo > 12 ? 4 : 2;
+      for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="${L}" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="grid"/><text x="${L - 3}" y="${Y(v).toFixed(1)}" class="al" text-anchor="end">${Math.round(this._fromC(v))}°</text>`;
+      // Nacht schattieren
+      let ns = null;
+      rows.forEach((r, i) => {
+        if (r.day === 0 && ns === null) ns = r.t;
+        if ((r.day !== 0 || i === rows.length - 1) && ns !== null) { s += `<rect x="${X(ns).toFixed(1)}" y="${top}" width="${(X(r.t) - X(ns)).toFixed(1)}" height="${Hh - bot - top}" fill="#1e293b" opacity=".07"/>`; ns = null; }
+      });
+      const bw = Math.max(1.5, (W - L) / rows.length - 1);
+      rows.forEach((r) => {
+        if (ok(r.pp) && r.pp > 0) s += `<rect x="${(X(r.t) - bw / 2).toFixed(1)}" y="${pTop}" width="${bw.toFixed(1)}" height="${(Hh - bot - pTop).toFixed(1)}" fill="#3b82f6" opacity="${(0.04 + (r.pp / 100) * 0.16).toFixed(2)}"/>`;
+        if (r.pr > 0.05) s += `<rect x="${(X(r.t) - bw / 2).toFixed(1)}" y="${YP(r.pr).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Hh - bot - YP(r.pr)).toFixed(1)}" fill="#3b82f6" rx="1"><title>${this._time(r.t)}: ${this._fmt(r.pr, 1)} mm · ${Math.round(r.pp || 0)} %</title></rect>`;
+      });
+      const path = (k) => rows.map((r, i) => `${i ? "L" : "M"}${X(r.t).toFixed(1)},${Y(r[k]).toFixed(1)}`).join(" ");
+      if (ok(this._om.tBias) && Math.abs(this._om.tBias) >= 0.3) s += `<path d="${path("tempRaw")}" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>`;
+      s += `<path d="${path("temp")}" fill="none" stroke="#ef4444" stroke-width="2"/>`;
+      // Symbole alle 3 Stunden
+      rows.forEach((r) => { if (new Date(r.t).getHours() % 6 === 0 && r.t > now) { const ic = wmoCond(r.code, r.day !== 0); s += `<text x="${X(r.t).toFixed(1)}" y="${(Y(r.temp) - 7).toFixed(1)}" class="bl">${this._fmt(this._fromC(r.temp), 0)}°</text><foreignObject x="${(X(r.t) - 7).toFixed(1)}" y="${(Y(r.temp) - 26).toFixed(1)}" width="14" height="14"><ha-icon icon="${WX_ICON[ic] || "mdi:weather-cloudy"}" style="--mdc-icon-size:14px;color:var(--secondary-text-color)"></ha-icon></foreignObject>`; } });
+      s += `<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${top}" y2="${Hh - bot}" stroke="var(--thor-accent)" stroke-dasharray="3 2"/>`;
+      s += `<line x1="${L}" x2="${W}" y1="${Hh - bot}" y2="${Hh - bot}" class="axis"/>`;
+      rows.forEach((r) => { const hh = new Date(r.t).getHours(); if (hh === 0 || hh === 12) s += `<text x="${X(r.t).toFixed(1)}" y="${Hh - 4}" class="bl muted">${hh === 0 ? new Date(r.t).toLocaleDateString(this._lang === "de" ? "de-DE" : "en-GB", { weekday: "short" }) : "12"}</text>`; });
+      chart = `<svg viewBox="0 0 ${W} ${Hh}" class="bars">${s}</svg>
+        <div class="legend center small"><span><i style="background:#ef4444"></i>${esc(o.temp_corr)}</span>${ok(this._om.tBias) && Math.abs(this._om.tBias) >= 0.3 ? `<span><i class="dash" style="background:repeating-linear-gradient(90deg,#ef4444 0 3px,transparent 3px 6px)"></i>${esc(o.temp_model)}</span>` : ""}<span><i style="background:#3b82f6"></i>${esc(t.precip)} / ${esc(o.prob)}</span></div>`;
+    }
+    const days = (this._om.days || []).filter((d) => d.t >= d0).slice(0, c.forecast_days).map((d) => `<div class="wxc">
+      <div class="small muted">${new Date(d.t).toLocaleDateString(this._lang === "de" ? "de-DE" : "en-GB", { weekday: "short" })}</div>
+      <ha-icon icon="${WX_ICON[wmoCond(d.code, true)] || "mdi:weather-cloudy"}"></ha-icon>
+      <div><b>${this._fmt(this._fromC(d.tmax), 0)}°</b> <span class="muted">${this._fmt(this._fromC(d.tmin), 0)}°</span></div>
+      <div class="small" style="color:${d.pr >= 0.3 ? "#3b82f6" : "var(--secondary-text-color)"}">${d.pr >= 0.1 ? `${this._fmt(d.pr, 1)} mm` : "–"}</div>
+      ${ok(d.sun) ? `<div class="small muted">☀ ${this._fmt(d.sun / 3600, 0)} h</div>` : ""}
+    </div>`).join("");
+    const notes = this._om.notes;
+    const modelName = { best_match: "Best Match", icon_seamless: "ICON (DWD)", ecmwf_ifs025: "ECMWF IFS", meteofrance_seamless: "Météo-France", gfs_seamless: "NOAA GFS", ukmo_seamless: "UK Met Office" }[c.openmeteo_model] || c.openmeteo_model;
+    return `<div class="panel">
+      <div class="panel-t row"><span>${esc(o.title)}</span><span class="small muted">${esc(modelName)} + ${esc(o.station)}</span></div>
+      <div class="omps">${cards}</div>
+      ${chart}
+      <div class="panel-t small" style="margin-top:6px">${esc(o.days)}</div>
+      <div class="wxrow">${days}</div>
+      ${notes.length ? `<div class="panel-t small" style="margin-top:8px">${esc(o.corr)}</div><div class="pnotes">${notes.map(([i, x]) => `<div class="pnote"><ha-icon icon="${i}"></ha-icon><span>${esc(x)}</span></div>`).join("")}</div>` : ""}
+      <div class="small muted" style="margin-top:6px">${esc(o.src)} · ${this._time(this._om.at)}</div>
+    </div>`;
+  }
+
   /* ------------------------------------------------------------ Prognose */
 
   _zambrettiPanel() {
     const t = this._t;
-    const z = this._zambretti();
+    const hyb = this._config.forecast_model !== "zambretti";
+    const z = hyb ? this._hybrid() : this._zambretti();
     if (!z) return `<div class="panel"><div class="panel-t">${esc(t.fc_title)}</div><div class="empty">${esc(t.fc_need)}</div></div>`;
     const tk = this._trendKey(z.d);
     // Skala A–Z: A = beständig schön … Z = stürmisch
     let scale = "";
     for (let i = 0; i < 26; i++) {
       const col = i <= 5 ? "#f59e0b" : i <= 14 ? "#94a3b8" : i <= 23 ? "#3b82f6" : "#7c3aed";
-      scale += `<span class="zs ${i === z.idx ? "on" : ""}" style="background:${col}" title="${String.fromCharCode(65 + i)} – ${esc(t.z[i])}"></span>`;
+      scale += `<span class="zs ${i === z.idx ? "on" : ""} ${hyb && z.key && i === z.zIdx ? "zonly" : ""}" style="background:${col}" title="${String.fromCharCode(65 + i)} – ${esc(t.z[i])}"></span>`;
     }
     const corr = ok(z.dir) ? Z_WIND[CARD_EN[Math.round(norm360(z.south ? z.dir + 180 : z.dir) / 22.5) % 16]] : NaN;
     const chips = [
@@ -2126,14 +2429,17 @@ class ThorWeatherCard extends HTMLElement {
       this._chip("mdi:calendar-range", t.season, z.summer ? t.season_s : t.season_w),
     ];
     return `<div class="panel">
-      <div class="panel-t row"><span>${esc(t.fc_title)}</span><span class="small muted">${esc(t.fc_model)}: Zambretti</span></div>
+      <div class="panel-t row"><span>${esc(t.fc_title)}</span><span class="small muted">${esc(t.fc_model)}: ${esc(hyb ? t.hy.model : "Zambretti")}</span></div>
       <div class="zmain">
         <ha-icon icon="${z.icon}"></ha-icon>
         <div><div class="ztext">${esc(z.text)}</div><div class="small muted">${esc(t.fc_next)}</div></div>
         <div class="zletter" title="Zambretti">${z.letter}</div>
       </div>
+      ${hyb && z.key ? `<div class="small muted" style="margin-top:4px">${esc(t.hy.z_only)}: <b>${z.letter} – ${esc(z.zText)}</b></div>` : ""}
       <div class="zscale">${scale}</div>
       <div class="zscale-l small muted"><span>A · ${esc(t.z[0])}</span><span>Z · ${esc(t.z[25])}</span></div>
+      ${hyb && z.why && z.why.length ? `<div class="panel-t small" style="margin-top:8px">${esc(t.hy.why)}</div>
+      <div class="pnotes">${z.why.map(([i, x]) => `<div class="pnote"><ha-icon icon="${i}"></ha-icon><span>${esc(x)}</span></div>`).join("")}</div>` : ""}
       <div class="panel-t small" style="margin-top:8px">${esc(t.fc_inputs)}</div>
       <div class="chips ex">${chips.join("")}</div>
     </div>`;
@@ -2901,7 +3207,7 @@ class ThorWeatherCard extends HTMLElement {
     const b7 = bal(7), b14 = bal(14), b30 = bal(30);
     const et7 = list.slice(-7).reduce((a, x) => a + (ok(x.et) ? x.et : 0), 0);
     // Regen laut Vorhersage (2 Tage)
-    const fcRain = (this._fc?.daily || []).slice(0, 2).reduce((a, f) => a + (ok(num(f.precipitation)) ? num(f.precipitation) : 0), 0);
+    const fcRain = this._fcD().slice(0, 2).reduce((a, f) => a + (ok(num(f.precipitation)) ? num(f.precipitation) : 0), 0);
     const deficit = Math.max(0, -b7);
     let advice, acls;
     if (deficit < 8) { advice = t.wb.no_need; acls = "good"; }
@@ -2947,7 +3253,7 @@ class ThorWeatherCard extends HTMLElement {
     const kmh = this._kmh("wind_speed_entity");
     // Bewölkung: Vorhersage der Nacht, sonst Klarheit des Nachmittags
     let clear = NaN;
-    const hourly = this._fc?.hourly || [];
+    const hourly = this._fcH();
     const night = hourly.filter((f) => { const h = new Date(Date.parse(f.datetime)).getHours(); const dt = Date.parse(f.datetime) - Date.now(); return dt > 0 && dt < 18 * HOUR && (h >= 21 || h <= 7); });
     if (night.length) clear = night.filter((f) => ["clear-night", "sunny", "partlycloudy"].includes(f.condition)).length / night.length;
     else if (this._radKey()) {
@@ -4414,6 +4720,11 @@ ha-card { padding: 12px 14px 14px; overflow: hidden; }
 .zletter { margin-left:auto; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.3em; border:2px solid var(--thor-accent); color: var(--thor-accent); flex:none; }
 .zscale { display:flex; gap:2px; margin-top:12px; }
 .zs { flex:1; height:8px; border-radius:2px; opacity:.35; }
+.omps { display:grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap:6px; margin-bottom:6px; }
+.omp { border:1px solid var(--divider-color); border-radius:10px; padding:6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.omp ha-icon { --mdc-icon-size: 30px; color: var(--thor-blue); }
+.omt { font-weight:600; font-size:.9em; line-height:1.2; }
+.zs.zonly { opacity:.9; outline: 1.5px dashed var(--secondary-text-color); outline-offset: 1px; }
 .zs.on { opacity:1; transform: scaleY(1.9); box-shadow: 0 0 0 1px var(--primary-text-color); }
 .zscale-l { display:flex; justify-content:space-between; margin-top:4px; }
 .risks { display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap:6px; }
@@ -4541,6 +4852,7 @@ const ED = {
       title: "Titel", icon: "Symbol", show_header: "Kopfzeile", layout: "Layout", default_tab: "Start-Reiter", tabs: "Reiter / Abschnitte", language: "Sprache", theme: "Farbschema",
       show_hero: "Übersicht (Jetzt)", show_gauges: "Zeigerinstrumente", show_temps: "Temperatur-Kacheln", show_uv: "UV-Pyramide",
       show_compass: "Wind-Kompass", show_wind_averages: "Richtungs-Mittel (Stunde/Tag/Monat/Jahr)", show_windrose: "Windrose", show_wind_values: "Windwerte-Liste", windrose_metric: "Windrose: Darstellung", show_rose_metric_switch: "Windrose: Umschalter Häufigkeit/Geschw./Stärke", show_rose_now: "Windrose: aktueller Wind", show_moon_arc: "Sonne & Mond: Mond anzeigen", show_rose_solstices: "Sonnenbahn 21.6. / 21.12.", show_sky_compass: "Himmelskompass im Reiter Sonne", sky_on_compass: "Sonne & Mond auch auf dem Wind-Kompass", twilight: "Dämmerung", show_rose_sun: "Windrose: Sonne (Position & Tagesbahn)", show_rose_moon: "Windrose: Mond (Position & Bahn)",
+      openmeteo: "Wettermodell über Open-Meteo nutzen", openmeteo_model: "Wettermodell", show_om_forecast: "Umfassende Prognose anzeigen",
       weather_entity: "Wetter-Entität (Vorhersage)", forecast_model: "Prognosemodell", hemisphere: "Halbkugel", forecast_hours: "Stunden in der Vorhersage", forecast_days: "Tage in der Vorhersage",
       show_zambretti: "Lokale Prognose (Zambretti)", show_pressure_chart: "Luftdruck-Trend", show_risks: "Hinweise (Nebel, Frost, Sturm …)", show_weather_forecast: "Vorhersage der Wetter-Entität",
       show_season: "Jahreszeit (Reiter Jahr)", show_season_chip: "Jahreszeit in der Übersicht", show_bft_scale: "Beaufort-Säulen (Wind & Böen)", season_type: "Jahreszeit zählt",
@@ -4580,8 +4892,9 @@ const ED = {
       heating_limit: "Tage mit Tagesmittel darunter zählen als Heiztage (G20/15 nach VDI 3807).",
       pollen_entities: "Leer = alle Sensoren der Integration „DWD Pollenflug“ (sensor.pollenflug_…) automatisch.",
       pollen_allergies: "Diese Pollen stehen oben, sind fett und bestimmen die Gesamtbelastung und die Hinweise.",
-      forecast_model: "Zambretti: klassisches Barometer-Modell aus Luftdruck, 3-h-Tendenz, Windrichtung und Jahreszeit – am besten für die nächsten 12 h.",
-      weather_entity: "Optional – zeigt zusätzlich die Vorhersage z. B. von DWD oder Met.no.",
+      forecast_model: "Zambretti + Messwerte: das Barometer-Modell (Luftdruck, Tendenz, Wind, Jahreszeit), abgeglichen mit Regen, Nebel/Hochnebel und – falls gewählt – der Wetter-Entität. „Nur Zambretti“ zeigt das reine Barometer-Modell.",
+      weather_entity: "Optional – zeigt zusätzlich die Vorhersage z. B. von DWD oder Met.no. Ist eine gewählt, nutzt die lokale Prognose sie statt Open-Meteo.",
+      openmeteo: "Kostenlos, ohne Konto. Die Karte fragt dafür alle 30 Minuten die Vorhersage für deinen (auf ~1 km gerundeten) Standort bei Open-Meteo ab und korrigiert sie mit deiner Station.",
       radiation_entity: "Globalstrahlung in W/m² – ein Lux-Sensor geht auch (genähert umgerechnet).",
       illuminance_entity: "Optional, wird zusätzlich angezeigt; ohne Strahlungssensor als Ersatz genutzt.",
       sunshine_threshold: "WMO: Sonnenschein ab 120 W/m².",
@@ -4595,6 +4908,7 @@ const ED = {
       s_meteo: "Meteorologisch (1. März, 1. Juni …)", s_astro: "Astronomisch (Tagundnachtgleiche, Sonnenwende)",
       p_ppm: "Pollen/m³", p_city: "Stadt", p_rural: "Land", pollen: "Pollen",
       wind_m: "Mittelwind", gust_m: "Böen", m_freq: "Häufigkeit", m_speed: "Geschwindigkeit", m_bft: "Stärke (Beaufort)", forecast: "Prognose",
+      hybrid: "Zambretti + Messwerte (empfohlen)", zamb_only: "Nur Zambretti (Luftdruck)",
       simple: "Einfach (Druck + Tendenz)", auto_loc: "Automatisch (Standort)", north: "Nordhalbkugel", south: "Südhalbkugel",
       skins: ["I – sehr hell", "II – hell", "III – mittel", "IV – oliv", "V – braun", "VI – dunkel"],
       lang_auto: "Automatisch (HA-Sprache)", th_auto: "Automatisch (HA-Theme)", th_dark: "Dunkel", th_light: "Hell", de: "Deutsch", en: "English", h24: "Letzte 24 Stunden", today: "Seit Mitternacht", auto: "Wie Sensor",
@@ -4615,6 +4929,7 @@ const ED = {
       title: "Title", icon: "Icon", show_header: "Header", layout: "Layout", default_tab: "Start tab", tabs: "Tabs / sections", language: "Language", theme: "Color scheme",
       show_hero: "Overview (now)", show_gauges: "Dial gauges", show_temps: "Temperature tiles", show_uv: "UV pyramid",
       show_compass: "Wind compass", show_wind_averages: "Direction means (hour/day/month/year)", show_windrose: "Wind rose", show_wind_values: "Wind values list", windrose_metric: "Wind rose: display", show_rose_metric_switch: "Wind rose: frequency/speed/force switch", show_rose_now: "Wind rose: current wind", show_moon_arc: "Sun & moon: show moon", show_rose_solstices: "Sun path Jun 21 / Dec 21", show_sky_compass: "Sky compass in Sun tab", sky_on_compass: "Sun & moon also on the wind compass", twilight: "Twilight", show_rose_sun: "Wind rose: sun (position & daily path)", show_rose_moon: "Wind rose: moon (position & path)",
+      openmeteo: "Use weather model via Open-Meteo", openmeteo_model: "Weather model", show_om_forecast: "Show comprehensive forecast",
       weather_entity: "Weather entity (forecast)", forecast_model: "Forecast model", hemisphere: "Hemisphere", forecast_hours: "Hours in forecast", forecast_days: "Days in forecast",
       show_zambretti: "Local forecast (Zambretti)", show_pressure_chart: "Pressure trend", show_risks: "Alerts (fog, frost, storm …)", show_weather_forecast: "Weather entity forecast",
       show_season: "Season (Year tab)", show_season_chip: "Season in overview", show_bft_scale: "Beaufort columns (wind & gusts)", season_type: "Season counts",
@@ -4654,8 +4969,9 @@ const ED = {
       heating_limit: "Days with a daily mean below count as heating days (G20/15, VDI 3807).",
       pollen_entities: "Empty = all sensors of the \"DWD Pollenflug\" integration (sensor.pollenflug_…) automatically.",
       pollen_allergies: "These are listed first, in bold, and drive the overall level and alerts.",
-      forecast_model: "Zambretti: classic barometer model from pressure, 3 h trend, wind direction and season – best for the next 12 h.",
-      weather_entity: "Optional – additionally shows the forecast of e.g. Met.no.",
+      forecast_model: "Zambretti + observations: the barometer model (pressure, trend, wind, season) checked against rain, fog/low stratus and – if set – the weather entity. \"Zambretti only\" shows the pure barometer model.",
+      weather_entity: "Optional – additionally shows the forecast of e.g. Met.no. If set, the local forecast uses it instead of Open-Meteo.",
+      openmeteo: "Free, no account. The card fetches the forecast for your location (rounded to ~1 km) from Open-Meteo every 30 minutes and corrects it with your station.",
       radiation_entity: "Global radiation in W/m² – a lux sensor works too (approximated).",
       illuminance_entity: "Optional, shown in addition; used as fallback without a radiation sensor.",
       sunshine_threshold: "WMO: sunshine from 120 W/m².",
@@ -4669,6 +4985,7 @@ const ED = {
       s_meteo: "Meteorological (1 March, 1 June …)", s_astro: "Astronomical (equinox, solstice)",
       p_ppm: "Grains/m³", p_city: "Town", p_rural: "Countryside", pollen: "Pollen",
       wind_m: "Mean wind", gust_m: "Gusts", m_freq: "Frequency", m_speed: "Speed", m_bft: "Force (Beaufort)", forecast: "Forecast",
+      hybrid: "Zambretti + observations (recommended)", zamb_only: "Zambretti only (pressure)",
       simple: "Simple (pressure + trend)", auto_loc: "Automatic (location)", north: "Northern hemisphere", south: "Southern hemisphere",
       skins: ["I – very fair", "II – fair", "III – medium", "IV – olive", "V – brown", "VI – dark"],
       lang_auto: "Automatic (HA language)", th_auto: "Automatic (HA theme)", th_dark: "Dark", th_light: "Light", de: "Deutsch", en: "English", h24: "Last 24 hours", today: "Since midnight", auto: "Same as sensor",
@@ -4742,9 +5059,14 @@ class ThorWeatherCardEditor extends HTMLElement {
         ]),
       ]),
       sec("forecast", "mdi:crystal-ball", [
+        grid([
+          { name: "openmeteo", selector: bool },
+          { name: "openmeteo_model", selector: sel([["icon_seamless", "ICON (DWD) – Deutschland/Europa"], ["best_match", "Best Match (automatisch)"], ["ecmwf_ifs025", "ECMWF IFS"], ["meteofrance_seamless", "Météo-France AROME"], ["ukmo_seamless", "UK Met Office"], ["gfs_seamless", "NOAA GFS"]]) },
+          { name: "show_om_forecast", selector: bool },
+        ]),
         { name: "weather_entity", selector: { entity: { domain: "weather" } } },
         grid([
-          { name: "forecast_model", selector: sel([["zambretti", "Zambretti"], ["simple", o.simple]]) },
+          { name: "forecast_model", selector: sel([["hybrid", o.hybrid], ["zambretti", o.zamb_only], ["simple", o.simple]]) },
           { name: "hemisphere", selector: sel([["auto", o.auto_loc], ["north", o.north], ["south", o.south]]) },
           { name: "forecast_hours", selector: n(4, 48, 1, "h") },
           { name: "forecast_days", selector: n(2, 14, 1, this._l() === ED.de ? "Tage" : "days") },

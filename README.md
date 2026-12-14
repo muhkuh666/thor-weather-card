@@ -219,7 +219,10 @@ image_opacity: 0.55
 | `pollen_history_days` | `30` | Days in the pollen heatmap (7–90) |
 | `pollen_auto`, `pollen_show_empty`, `show_pollen`, `show_pollen_history` | `true`, `false`, `true`, `true` | Auto-detection, show pollen without flight, sections |
 | `weather_entity` | | Weather entity whose forecast is shown in the *Forecast* tab |
-| `forecast_model` | `zambretti` | `zambretti` or `simple` (pressure + trend only) |
+| `forecast_model` | `hybrid` | `hybrid` (Zambretti corrected by rain gauge, dew point, wind and forecast – recommended), `zambretti` (pressure only) or `simple` |
+| `openmeteo` | `true` | Comprehensive forecast: weather model via [Open-Meteo](https://open-meteo.com) (free, no account), corrected with your station (temperature bias, rain/fog nowcast). Sends your location rounded to ~1 km every 30 min |
+| `openmeteo_model` | `icon_seamless` | `icon_seamless` (DWD ICON-D2/EU/global – best for Germany), `best_match`, `ecmwf_ifs025`, `meteofrance_seamless`, `ukmo_seamless`, `gfs_seamless` |
+| `show_om_forecast` | `true` | Show the *Comprehensive forecast* panel (today / night / tomorrow, 48 h chart, next days) |
 | `hemisphere` | `auto` | `auto` (from location), `north`, `south` – for Zambretti |
 | `forecast_hours` / `forecast_days` | `12` / `7` | Length of the hourly / daily forecast |
 | `show_zambretti`, `show_pressure_chart`, `show_risks`, `show_weather_forecast` | `true` | Sections of the *Forecast* tab |
