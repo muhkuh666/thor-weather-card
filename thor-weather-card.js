@@ -4,7 +4,7 @@
  * Wind-Kompass mit Mittelwerten, Windrose, UV-Pyramide, Regen und Klimatage des Jahres.
  * https://github.com/muhkuh666/thor-weather-card
  */
-const CARD_VERSION = "1.14.0";
+const CARD_VERSION = "1.15.0";
 
 /* Farbschemata der Kartenfamilie: auto = HA-Theme, sonst fest nur für diese Karte */
 const THOR_FAMILY = {
@@ -114,7 +114,7 @@ const DEFAULTS = {
   show_sky_compass: true,
   twilight: "civil", // civil | nautical | astronomical
   // Prognose
-  forecast_model: "hybrid", // hybrid | zambretti | simple
+  forecast_model: "hybrid", // hybrid | davis | zambretti | simple
   openmeteo: true,
   openmeteo_model: "icon_seamless",
   show_om_forecast: true,
@@ -270,6 +270,14 @@ const T = {
       n_temp: "Deine Station ist {d} K {w} als das Modell (Median 24 h) – die Temperaturen sind entsprechend korrigiert.", warmer: "wärmer", colder: "kälter", n_press: "Luftdruck der Station weicht {d} hPa vom Modell ab – Höhenangabe der Station prüfen, falls dauerhaft.",
       n_rain: "Die Station misst gerade Regen, das Modell nicht – die nächsten Stunden sind auf Regen angepasst.", n_fog: "Die Station meldet Nebel (Luft gesättigt, wenig Wind) – die nächsten Stunden sind auf Nebel angepasst.",
       k: { thunder: "Gewitter", snow: "Schnee", snow_light: "Etwas Schnee", freezing: "Gefrierender Regen – Glätte", showers: "Kräftige Schauer", showers_light: "Einzelne Schauer", rain: "Regen", rain_light: "Etwas Regen", drizzle: "Nieselregen", fog: "Nebel", overcast: "Bedeckt", cloudy: "Wolkig", partly: "Heiter bis wolkig", clear: "Sonnig / klar" } },
+    dv: { model: "Regelwerk (Davis-Prinzip)", out: "Aussichten", now_dir: "Winddrehung 3 h",
+      s: { storm: "Regen und Sturm, Wetter verschlechtert sich rasch", rain6: "Zunehmend bewölkt, Niederschlag innerhalb von 6 h wahrscheinlich", rain12: "Zunehmend bewölkt, Niederschlag innerhalb von 12 h möglich",
+        rain_on: "Niederschlag hält an, kaum Besserung", rain_end: "Niederschlag lässt nach, Aufklaren innerhalb von 12 h", showers: "Wechselhaft, einzelne Schauer möglich", change: "Wechselnd bewölkt, kaum Änderung",
+        fair: "Teils bewölkt, wenig Änderung", clearing: "Aufklarend, trocken", clear: "Überwiegend klar, trocken", fog: "Nebel oder Hochnebel, trocken", fog_better: "Morgens Nebel, später aufklarend" },
+      tmp: { milder: "Milder", cooler: "Kühler", colder_n: "Nachts deutlich kälter, Frost möglich", same: "Temperatur kaum verändert" },
+      wnd: { inc: "Wind nimmt zu", inc_strong: "Wind nimmt stark zu, stürmische Böen möglich", dec: "Wind lässt nach", veer: "Wind dreht von {a} auf {b}", back: "Wind dreht zurück von {a} auf {b}", gusty: "Böig" },
+      r: { p: "Luftdruck {p} hPa, Tendenz {d} hPa in 3 h.", back: "Rückdrehender Wind ({a} → {b}, {deg}°) bei fallendem Druck – typisch vor einer Warmfront.", veer: "Rechtsdrehender Wind ({a} → {b}, {deg}°) bei steigendem Druck – Front ist durch, Rückseitenwetter.",
+        sector_wet: "Wind aus {dir} bei fallendem Druck – feuchte Luft vom Atlantik.", sector_dry: "Wind aus {dir} – kontinentale, eher trockene Luft.", humid: "Luft fast gesättigt ({rh} %) – tiefe Wolken oder Nebel.", rain: "Aktuell Niederschlag gemessen.", calm: "Windstill – Windrichtung wird nicht gewertet.", score: "Regenwert {s} (−4 trocken … +8 nass)." } },
     hy: { model: "Zambretti + Messwerte", why: "Warum diese Prognose?", z_only: "Zambretti allein (nur Luftdruck)",
       rain_cont: "Regen hält an", rain_better: "Regen, langsam Besserung", fc_rain: "Regen erwartet", drizzle: "Trüb mit Nieselregen", fog: "Nebel, trüb", fog_better: "Nebel oder Hochnebel, später freundlicher", hochnebel: "Trüb, Hochnebel",
       r_rain_now: "Es regnet gerade ({rate}).", r_rain_3h: "{mm} mm Regen in den letzten 3 Stunden.", r_fc: "Wetter-Vorhersage: {mm} mm Regen in 12 h, Wahrscheinlichkeit bis {p} %.", r_fc_dry: "Wetter-Vorhersage: kein nennenswerter Regen in 12 h.",
@@ -379,6 +387,14 @@ const T = {
       n_temp: "Your station is {d} K {w} than the model (24 h median) – temperatures are corrected accordingly.", warmer: "warmer", colder: "colder", n_press: "Station pressure differs by {d} hPa from the model – check the station's altitude setting if this persists.",
       n_rain: "Your station measures rain but the model doesn't – the next hours are adjusted to rain.", n_fog: "Your station reports fog (saturated air, little wind) – the next hours are adjusted to fog.",
       k: { thunder: "Thunderstorms", snow: "Snow", snow_light: "Some snow", freezing: "Freezing rain – ice", showers: "Heavy showers", showers_light: "Scattered showers", rain: "Rain", rain_light: "Some rain", drizzle: "Drizzle", fog: "Fog", overcast: "Overcast", cloudy: "Cloudy", partly: "Partly cloudy", clear: "Sunny / clear" } },
+    dv: { model: "Rule set (Davis principle)", out: "Outlook", now_dir: "Wind shift 3 h",
+      s: { storm: "Rain and gale, rapidly worsening", rain6: "Increasing clouds, precipitation likely within 6 h", rain12: "Increasing clouds, precipitation possible within 12 h",
+        rain_on: "Precipitation continuing, little improvement", rain_end: "Precipitation ending, clearing within 12 h", showers: "Unsettled, a few showers possible", change: "Mostly cloudy, little change",
+        fair: "Partly cloudy, little change", clearing: "Clearing, dry", clear: "Mostly clear, dry", fog: "Fog or low cloud, dry", fog_better: "Fog in the morning, clearing later" },
+      tmp: { milder: "Milder", cooler: "Cooler", colder_n: "Much colder at night, frost possible", same: "Little temperature change" },
+      wnd: { inc: "Wind increasing", inc_strong: "Wind increasing strongly, gale-force gusts possible", dec: "Wind easing", veer: "Wind veering from {a} to {b}", back: "Wind backing from {a} to {b}", gusty: "Gusty" },
+      r: { p: "Pressure {p} hPa, trend {d} hPa in 3 h.", back: "Backing wind ({a} → {b}, {deg}°) with falling pressure – typical ahead of a warm front.", veer: "Veering wind ({a} → {b}, {deg}°) with rising pressure – front has passed.",
+        sector_wet: "Wind from {dir} with falling pressure – moist Atlantic air.", sector_dry: "Wind from {dir} – continental, rather dry air.", humid: "Air nearly saturated ({rh} %) – low cloud or fog.", rain: "Precipitation measured right now.", calm: "Calm – wind direction not used.", score: "Rain score {s} (−4 dry … +8 wet)." } },
     hy: { model: "Zambretti + observations", why: "Why this forecast?", z_only: "Zambretti alone (pressure only)",
       rain_cont: "Rain continuing", rain_better: "Rain, slowly improving", fc_rain: "Rain expected", drizzle: "Dull with drizzle", fog: "Fog, dull", fog_better: "Fog or low cloud, brighter later", hochnebel: "Dull, low stratus",
       r_rain_now: "It is raining right now ({rate}).", r_rain_3h: "{mm} mm of rain in the last 3 hours.", r_fc: "Weather forecast: {mm} mm of rain in 12 h, probability up to {p} %.", r_fc_dry: "Weather forecast: no significant rain in 12 h.",
@@ -1666,6 +1682,96 @@ class ThorWeatherCard extends HTMLElement {
     return { ...z, key, idx, text: key ? h[key] : z.text, icon, why, zText: z.text, zIdx: z.idx };
   }
 
+  /** Mittlere Windrichtung (Vektormittel) in [a, b] */
+  _dirMean(a, b) {
+    const pts = this._series("wind_direction_entity").filter((x) => x.t >= a && x.t <= b && ok(x.v));
+    const live = this._live("wind_direction_entity");
+    if (live && ok(live.v) && live.t >= a && live.t <= b + 10 * 60000) pts.push(live);
+    if (!pts.length) { const v = valueAt(this._series("wind_direction_entity"), b); return v; }
+    let x = 0, y = 0;
+    for (const q of pts) { x += Math.sin(q.v * Math.PI / 180); y += Math.cos(q.v * Math.PI / 180); }
+    if (Math.hypot(x, y) / pts.length < 0.3) return NaN; // zu unstet
+    return norm360((Math.atan2(x, y) * 180) / Math.PI);
+  }
+
+  /** Davis-ähnliches Regelwerk: Druck + Tendenz + Winddrehung + Windsektor + Feuchte + Regen */
+  _davis() {
+    const z = this._zambretti();
+    if (!z) return null;
+    const t = this._t, d = t.dv;
+    const now = Date.now();
+    const why = [];
+    const south = z.south;
+    const T = this._toC(this._val("outdoor_temp_entity"));
+    const rh = this._val("humidity_entity");
+    const td = this._dewC();
+    const spread = ok(T) && ok(td) ? T - td : NaN;
+    const kmh = this._kmh("wind_speed_entity");
+    const raining = this._isRaining();
+    const rain3 = this._config.rain_total_entity ? this._rainSince(now - 3 * HOUR) : NaN;
+    const wet = raining || (ok(rain3) && rain3 >= 0.3);
+    const dP = z.d, p = z.p;
+    // Winddrehung: Mittel der letzten Stunde gegen 3–2 h vorher
+    const calm = ok(kmh) && kmh < 3;
+    const dNow = calm ? NaN : this._dirMean(now - HOUR, now);
+    const dOld = calm ? NaN : this._dirMean(now - 3 * HOUR, now - 2 * HOUR);
+    let shift = ok(dNow) && ok(dOld) ? ((dNow - dOld + 540) % 360) - 180 : NaN; // + = rechtsdrehend (veer)
+    if (south && ok(shift)) shift = -shift; // Südhalbkugel: Bedeutung gespiegelt
+    // Windgeschwindigkeit: letzte Stunde gegen 3–2 h vorher
+    const spdS = this._series("wind_speed_entity"), f = this._kmhFactor("wind_speed_entity");
+    const mean = (a, b) => { const v = spdS.filter((x) => x.t >= a && x.t <= b && ok(x.v)).map((x) => x.v * f); return v.length ? v.reduce((s2, x) => s2 + x, 0) / v.length : NaN; };
+    const wNow = mean(now - HOUR, now), wOld = mean(now - 3 * HOUR, now - 2 * HOUR);
+    const wDiff = ok(wNow) && ok(wOld) ? wNow - wOld : NaN;
+    // Regenwert
+    let sc = 0;
+    if (ok(dP)) sc += dP <= -3.5 ? 4 : dP <= -1.5 ? 3 : dP <= -0.5 ? 1.5 : dP >= 3.5 ? -1.5 : dP >= 1.5 ? -2 : dP >= 0.5 ? -1 : 0;
+    sc += p < 995 ? 2.5 : p < 1005 ? 1.5 : p < 1012 ? 0.5 : p > 1028 ? -2 : p > 1020 ? -1 : 0;
+    const dirW = ok(dNow) ? dNow : z.dir;
+    const sector = ok(dirW) ? norm360(south ? dirW + 180 : dirW) : NaN;
+    const wetSector = ok(sector) && sector >= 135 && sector <= 292; // SO … WNW
+    const drySector = ok(sector) && (sector >= 337 || sector <= 112); // NNW … OSO
+    const falling = ok(dP) && dP <= -0.5, rising = ok(dP) && dP >= 0.5;
+    const backing = ok(shift) && shift <= -30, veering = ok(shift) && shift >= 30;
+    if (backing && falling) { sc += 1.5; why.push(["mdi:rotate-left", d.r.back.replace("{a}", this._cardinal(dOld)).replace("{b}", this._cardinal(dNow)).replace("{deg}", Math.round(Math.abs(shift)))]); }
+    if (veering && rising) { sc -= 1; why.push(["mdi:rotate-right", d.r.veer.replace("{a}", this._cardinal(dOld)).replace("{b}", this._cardinal(dNow)).replace("{deg}", Math.round(Math.abs(shift)))]); }
+    if (wetSector && falling) { sc += 1; why.push(["mdi:waves", d.r.sector_wet.replace("{dir}", this._cardinal(dirW))]); }
+    else if (drySector) { sc -= 0.7; why.push(["mdi:weather-windy-variant", d.r.sector_dry.replace("{dir}", this._cardinal(dirW))]); }
+    if (ok(rh) && rh >= 90 && ok(spread) && spread < 2) { sc += 0.7; why.push(["mdi:water-percent", d.r.humid.replace("{rh}", this._fmt(rh, 0))]); }
+    if (wet) { sc += 2; why.push(["mdi:weather-pouring", d.r.rain]); }
+    if (calm) why.push(["mdi:weather-windy", d.r.calm]);
+    sc = clamp(sc, -4, 8);
+    // Aussicht
+    let key;
+    const fogNow = ok(spread) && spread < 1 && (!ok(kmh) || kmh < 10) && !wet;
+    if (wet) key = rising && sc < 5 ? "rain_end" : sc >= 6.5 && ok(dP) && dP <= -3.5 ? "storm" : "rain_on";
+    else if (sc >= 6.5) key = ok(dP) && dP <= -3.5 ? "storm" : "rain6";
+    else if (sc >= 4) key = "rain6";
+    else if (sc >= 2.5) key = "rain12";
+    else if (fogNow) key = rising || sc < 0 ? "fog_better" : "fog";
+    else if (veering && rising && (sc >= 0 || p < 1012)) key = "showers";
+    else if (sc >= 1) key = "change";
+    else if (sc >= -1) key = "fair";
+    else key = rising ? "clearing" : "clear";
+    const ICON = { storm: "mdi:weather-lightning-rainy", rain6: "mdi:weather-rainy", rain12: "mdi:weather-partly-rainy", rain_on: "mdi:weather-pouring", rain_end: "mdi:weather-partly-rainy", showers: "mdi:weather-partly-rainy", change: "mdi:weather-cloudy", fair: "mdi:weather-partly-cloudy", clearing: "mdi:weather-sunny", clear: "mdi:weather-sunny", fog: "mdi:weather-fog", fog_better: "mdi:weather-fog" };
+    const night = (() => { const h = new Date().getHours(); return h >= 17 || h < 7; })();
+    let icon = ICON[key];
+    if (night && (key === "clear" || key === "clearing")) icon = "mdi:weather-night";
+    // Temperatur und Wind
+    const lines = [];
+    if (veering && ok(sector) && (sector >= 270 || sector <= 45)) lines.push(["mdi:thermometer-minus", d.tmp.cooler]);
+    else if (backing && wetSector) lines.push(["mdi:thermometer-plus", d.tmp.milder]);
+    else if ((key === "clear" || key === "clearing") && ok(T) && T < 5 && (!ok(kmh) || kmh < 12)) lines.push(["mdi:snowflake-thermometer", d.tmp.colder_n]);
+    else lines.push(["mdi:thermometer", d.tmp.same]);
+    if (ok(dP) && dP <= -3.5) lines.push(["mdi:weather-windy", d.wnd.inc_strong]);
+    else if ((ok(dP) && dP <= -1.5) || (ok(wDiff) && wDiff >= 8)) lines.push(["mdi:weather-windy", d.wnd.inc]);
+    else if (ok(wDiff) && wDiff <= -8) lines.push(["mdi:weather-windy-variant", d.wnd.dec]);
+    if (veering || backing) lines.push([veering ? "mdi:rotate-right" : "mdi:rotate-left", (veering ? d.wnd.veer : d.wnd.back).replace("{a}", this._cardinal(dOld)).replace("{b}", this._cardinal(dNow))]);
+    why.unshift(["mdi:gauge", d.r.p.replace("{p}", this._fmt(p, 1)).replace("{d}", ok(dP) ? `${dP > 0 ? "+" : ""}${this._fmt(dP, 1)}` : "–")]);
+    why.push(["mdi:scale-balance", d.r.score.replace("{s}", `${sc > 0 ? "+" : ""}${this._fmt(sc, 1)}`)]);
+    const idx = clamp(Math.round(7 + sc * 2.2), 0, 25);
+    return { ...z, key: "davis", dkey: key, idx, text: d.s[key], icon, why, lines, shift, dNow, dOld, score: sc, zText: z.text, zIdx: z.idx };
+  }
+
   _forecast(p, d) {
     if (!ok(p)) return null;
     const k = this._trendKey(d);
@@ -1907,7 +2013,7 @@ class ThorWeatherCard extends HTMLElement {
     const feels = c.feels_like_entity ? this._val("feels_like_entity") : this._fromC(feelsLikeC(tc, rh, kmh));
     const dew = c.dew_point_entity ? this._val("dew_point_entity") : this._fromC(dewPointC(tc, rh));
     const pr = this._pressureTrend();
-    const zb = c.forecast_model === "hybrid" ? this._hybrid() : c.forecast_model === "zambretti" ? this._zambretti() : null;
+    const zb = c.forecast_model === "hybrid" ? this._hybrid() : c.forecast_model === "davis" ? this._davis() : c.forecast_model === "zambretti" ? this._zambretti() : null;
     const fc = this._forecast(pr.p, pr.d);
     const raining = this._isRaining();
     const tk = this._trendKey(pr.d);
@@ -2411,8 +2517,10 @@ class ThorWeatherCard extends HTMLElement {
 
   _zambrettiPanel() {
     const t = this._t;
-    const hyb = this._config.forecast_model !== "zambretti";
-    const z = hyb ? this._hybrid() : this._zambretti();
+    const mdl = this._config.forecast_model;
+    const dav = mdl === "davis";
+    const hyb = mdl !== "zambretti";
+    const z = dav ? this._davis() : hyb ? this._hybrid() : this._zambretti();
     if (!z) return `<div class="panel"><div class="panel-t">${esc(t.fc_title)}</div><div class="empty">${esc(t.fc_need)}</div></div>`;
     const tk = this._trendKey(z.d);
     // Skala A–Z: A = beständig schön … Z = stürmisch
@@ -2428,14 +2536,16 @@ class ThorWeatherCard extends HTMLElement {
       this._chip("mdi:compass-outline", t.wind_corr, ok(z.dir) ? `${this._cardinal(z.dir)} · ${corr > 0 ? "+" : ""}${this._fmt(corr, 1)} hPa` : "–", "wind_direction_entity"),
       this._chip("mdi:calendar-range", t.season, z.summer ? t.season_s : t.season_w),
     ];
+    if (dav) chips.splice(3, 0, this._chip(z.shift >= 30 ? "mdi:rotate-right" : z.shift <= -30 ? "mdi:rotate-left" : "mdi:compass-outline", t.dv.now_dir, ok(z.shift) ? `${this._cardinal(z.dOld)} → ${this._cardinal(z.dNow)} · ${z.shift > 0 ? "+" : ""}${Math.round(z.shift)}°` : "–", "wind_direction_entity"));
     return `<div class="panel">
-      <div class="panel-t row"><span>${esc(t.fc_title)}</span><span class="small muted">${esc(t.fc_model)}: ${esc(hyb ? t.hy.model : "Zambretti")}</span></div>
+      <div class="panel-t row"><span>${esc(t.fc_title)}</span><span class="small muted">${esc(t.fc_model)}: ${esc(dav ? t.dv.model : hyb ? t.hy.model : "Zambretti")}</span></div>
       <div class="zmain">
         <ha-icon icon="${z.icon}"></ha-icon>
         <div><div class="ztext">${esc(z.text)}</div><div class="small muted">${esc(t.fc_next)}</div></div>
-        <div class="zletter" title="Zambretti">${z.letter}</div>
+        ${dav ? "" : `<div class="zletter" title="Zambretti">${z.letter}</div>`}
       </div>
-      ${hyb && z.key ? `<div class="small muted" style="margin-top:4px">${esc(t.hy.z_only)}: <b>${z.letter} – ${esc(z.zText)}</b></div>` : ""}
+      ${dav && z.lines.length ? `<div class="dvl">${z.lines.map(([i, x]) => `<span><ha-icon icon="${i}"></ha-icon>${esc(x)}</span>`).join("")}</div>` : ""}
+      ${hyb && z.key && (dav || z.key) ? `<div class="small muted" style="margin-top:4px">${esc(t.hy.z_only)}: <b>${z.letter} – ${esc(z.zText)}</b></div>` : ""}
       <div class="zscale">${scale}</div>
       <div class="zscale-l small muted"><span>A · ${esc(t.z[0])}</span><span>Z · ${esc(t.z[25])}</span></div>
       ${hyb && z.why && z.why.length ? `<div class="panel-t small" style="margin-top:8px">${esc(t.hy.why)}</div>
@@ -4724,6 +4834,9 @@ ha-card { padding: 12px 14px 14px; overflow: hidden; }
 .omp { border:1px solid var(--divider-color); border-radius:10px; padding:6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .omp ha-icon { --mdc-icon-size: 30px; color: var(--thor-blue); }
 .omt { font-weight:600; font-size:.9em; line-height:1.2; }
+.dvl { display:flex; flex-wrap:wrap; gap:4px 12px; margin:6px 0 2px; font-size:.88em; }
+.dvl span { display:inline-flex; align-items:center; gap:4px; }
+.dvl ha-icon { --mdc-icon-size:16px; color: var(--secondary-text-color); }
 .zs.zonly { opacity:.9; outline: 1.5px dashed var(--secondary-text-color); outline-offset: 1px; }
 .zs.on { opacity:1; transform: scaleY(1.9); box-shadow: 0 0 0 1px var(--primary-text-color); }
 .zscale-l { display:flex; justify-content:space-between; margin-top:4px; }
@@ -4892,7 +5005,7 @@ const ED = {
       heating_limit: "Tage mit Tagesmittel darunter zählen als Heiztage (G20/15 nach VDI 3807).",
       pollen_entities: "Leer = alle Sensoren der Integration „DWD Pollenflug“ (sensor.pollenflug_…) automatisch.",
       pollen_allergies: "Diese Pollen stehen oben, sind fett und bestimmen die Gesamtbelastung und die Hinweise.",
-      forecast_model: "Zambretti + Messwerte: das Barometer-Modell (Luftdruck, Tendenz, Wind, Jahreszeit), abgeglichen mit Regen, Nebel/Hochnebel und – falls gewählt – der Wetter-Entität. „Nur Zambretti“ zeigt das reine Barometer-Modell.",
+      forecast_model: "Zambretti + Messwerte: das Barometer-Modell (Luftdruck, Tendenz, Wind, Jahreszeit), abgeglichen mit Regen, Nebel/Hochnebel und – falls gewählt – der Wetter-Entität. „Regelwerk (Davis-Prinzip)“ wertet nur deine Station aus – Druck, Tendenz, Winddrehung der letzten 3 h, Windsektor, Feuchte und Regen – und gibt Aussichten für Himmel, Temperatur und Wind. „Nur Zambretti“ zeigt das reine Barometer-Modell.",
       weather_entity: "Optional – zeigt zusätzlich die Vorhersage z. B. von DWD oder Met.no. Ist eine gewählt, nutzt die lokale Prognose sie statt Open-Meteo.",
       openmeteo: "Kostenlos, ohne Konto. Die Karte fragt dafür alle 30 Minuten die Vorhersage für deinen (auf ~1 km gerundeten) Standort bei Open-Meteo ab und korrigiert sie mit deiner Station.",
       radiation_entity: "Globalstrahlung in W/m² – ein Lux-Sensor geht auch (genähert umgerechnet).",
@@ -4908,7 +5021,7 @@ const ED = {
       s_meteo: "Meteorologisch (1. März, 1. Juni …)", s_astro: "Astronomisch (Tagundnachtgleiche, Sonnenwende)",
       p_ppm: "Pollen/m³", p_city: "Stadt", p_rural: "Land", pollen: "Pollen",
       wind_m: "Mittelwind", gust_m: "Böen", m_freq: "Häufigkeit", m_speed: "Geschwindigkeit", m_bft: "Stärke (Beaufort)", forecast: "Prognose",
-      hybrid: "Zambretti + Messwerte (empfohlen)", zamb_only: "Nur Zambretti (Luftdruck)",
+      hybrid: "Zambretti + Messwerte (empfohlen)", davis: "Regelwerk (Davis-Prinzip, mit Winddrehung)", zamb_only: "Nur Zambretti (Luftdruck)",
       simple: "Einfach (Druck + Tendenz)", auto_loc: "Automatisch (Standort)", north: "Nordhalbkugel", south: "Südhalbkugel",
       skins: ["I – sehr hell", "II – hell", "III – mittel", "IV – oliv", "V – braun", "VI – dunkel"],
       lang_auto: "Automatisch (HA-Sprache)", th_auto: "Automatisch (HA-Theme)", th_dark: "Dunkel", th_light: "Hell", de: "Deutsch", en: "English", h24: "Letzte 24 Stunden", today: "Seit Mitternacht", auto: "Wie Sensor",
@@ -4969,7 +5082,7 @@ const ED = {
       heating_limit: "Days with a daily mean below count as heating days (G20/15, VDI 3807).",
       pollen_entities: "Empty = all sensors of the \"DWD Pollenflug\" integration (sensor.pollenflug_…) automatically.",
       pollen_allergies: "These are listed first, in bold, and drive the overall level and alerts.",
-      forecast_model: "Zambretti + observations: the barometer model (pressure, trend, wind, season) checked against rain, fog/low stratus and – if set – the weather entity. \"Zambretti only\" shows the pure barometer model.",
+      forecast_model: "Zambretti + observations: the barometer model (pressure, trend, wind, season) checked against rain, fog/low stratus and – if set – the weather entity. \"Rule set (Davis principle)\" uses only your station – pressure, trend, wind shift over 3 h, wind sector, humidity and rain – and gives an outlook for sky, temperature and wind. \"Zambretti only\" shows the pure barometer model.",
       weather_entity: "Optional – additionally shows the forecast of e.g. Met.no. If set, the local forecast uses it instead of Open-Meteo.",
       openmeteo: "Free, no account. The card fetches the forecast for your location (rounded to ~1 km) from Open-Meteo every 30 minutes and corrects it with your station.",
       radiation_entity: "Global radiation in W/m² – a lux sensor works too (approximated).",
@@ -4985,7 +5098,7 @@ const ED = {
       s_meteo: "Meteorological (1 March, 1 June …)", s_astro: "Astronomical (equinox, solstice)",
       p_ppm: "Grains/m³", p_city: "Town", p_rural: "Countryside", pollen: "Pollen",
       wind_m: "Mean wind", gust_m: "Gusts", m_freq: "Frequency", m_speed: "Speed", m_bft: "Force (Beaufort)", forecast: "Forecast",
-      hybrid: "Zambretti + observations (recommended)", zamb_only: "Zambretti only (pressure)",
+      hybrid: "Zambretti + observations (recommended)", davis: "Rule set (Davis principle, with wind shift)", zamb_only: "Zambretti only (pressure)",
       simple: "Simple (pressure + trend)", auto_loc: "Automatic (location)", north: "Northern hemisphere", south: "Southern hemisphere",
       skins: ["I – very fair", "II – fair", "III – medium", "IV – olive", "V – brown", "VI – dark"],
       lang_auto: "Automatic (HA language)", th_auto: "Automatic (HA theme)", th_dark: "Dark", th_light: "Light", de: "Deutsch", en: "English", h24: "Last 24 hours", today: "Since midnight", auto: "Same as sensor",
@@ -5066,7 +5179,7 @@ class ThorWeatherCardEditor extends HTMLElement {
         ]),
         { name: "weather_entity", selector: { entity: { domain: "weather" } } },
         grid([
-          { name: "forecast_model", selector: sel([["hybrid", o.hybrid], ["zambretti", o.zamb_only], ["simple", o.simple]]) },
+          { name: "forecast_model", selector: sel([["hybrid", o.hybrid], ["davis", o.davis], ["zambretti", o.zamb_only], ["simple", o.simple]]) },
           { name: "hemisphere", selector: sel([["auto", o.auto_loc], ["north", o.north], ["south", o.south]]) },
           { name: "forecast_hours", selector: n(4, 48, 1, "h") },
           { name: "forecast_days", selector: n(2, 14, 1, this._l() === ED.de ? "Tage" : "days") },

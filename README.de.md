@@ -219,7 +219,7 @@ image_opacity: 0.55
 | `pollen_history_days` | `30` | Tage in der Pollen-Heatmap (7–90) |
 | `pollen_auto`, `pollen_show_empty`, `show_pollen`, `show_pollen_history` | `true`, `false`, `true`, `true` | Automatisch finden, Pollen ohne Flug zeigen, Bereiche |
 | `weather_entity` | | Wetter-Entität, deren Vorhersage im Reiter *Prognose* erscheint |
-| `forecast_model` | `hybrid` | `hybrid` (Zambretti, korrigiert durch Regenmesser, Taupunkt, Wind und Vorhersage – empfohlen), `zambretti` (nur Luftdruck) oder `simple` |
+| `forecast_model` | `hybrid` | `hybrid` (Zambretti, korrigiert durch Regenmesser, Taupunkt, Wind und Vorhersage – empfohlen), `davis` (Regelwerk nach dem Davis-Prinzip: Druck, Tendenz, **Winddrehung der letzten 3 h**, Windsektor, Feuchte, Regen – mit Aussichten für Himmel, Temperatur und Wind; nur Stationsdaten), `zambretti` (nur Luftdruck) oder `simple` |
 | `openmeteo` | `true` | Umfassende Prognose: Wettermodell über [Open-Meteo](https://open-meteo.com) (kostenlos, ohne Konto), korrigiert mit deiner Station (Temperatur-Abweichung, Regen-/Nebel-Nowcast). Sendet alle 30 min den auf ~1 km gerundeten Standort |
 | `openmeteo_model` | `icon_seamless` | `icon_seamless` (DWD ICON-D2/EU/global – am besten für Deutschland), `best_match`, `ecmwf_ifs025`, `meteofrance_seamless`, `ukmo_seamless`, `gfs_seamless` |
 | `show_om_forecast` | `true` | Panel *Umfassende Prognose* anzeigen (Heute / Nacht / Morgen, 48-h-Diagramm, nächste Tage) |

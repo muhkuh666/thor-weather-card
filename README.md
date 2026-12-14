@@ -219,7 +219,7 @@ image_opacity: 0.55
 | `pollen_history_days` | `30` | Days in the pollen heatmap (7–90) |
 | `pollen_auto`, `pollen_show_empty`, `show_pollen`, `show_pollen_history` | `true`, `false`, `true`, `true` | Auto-detection, show pollen without flight, sections |
 | `weather_entity` | | Weather entity whose forecast is shown in the *Forecast* tab |
-| `forecast_model` | `hybrid` | `hybrid` (Zambretti corrected by rain gauge, dew point, wind and forecast – recommended), `zambretti` (pressure only) or `simple` |
+| `forecast_model` | `hybrid` | `hybrid` (Zambretti corrected by rain gauge, dew point, wind and forecast – recommended), `davis` (rule set after the Davis principle: pressure, trend, **wind shift over 3 h**, wind sector, humidity, rain – with outlook for sky, temperature and wind; station only), `zambretti` (pressure only) or `simple` |
 | `openmeteo` | `true` | Comprehensive forecast: weather model via [Open-Meteo](https://open-meteo.com) (free, no account), corrected with your station (temperature bias, rain/fog nowcast). Sends your location rounded to ~1 km every 30 min |
 | `openmeteo_model` | `icon_seamless` | `icon_seamless` (DWD ICON-D2/EU/global – best for Germany), `best_match`, `ecmwf_ifs025`, `meteofrance_seamless`, `ukmo_seamless`, `gfs_seamless` |
 | `show_om_forecast` | `true` | Show the *Comprehensive forecast* panel (today / night / tomorrow, 48 h chart, next days) |

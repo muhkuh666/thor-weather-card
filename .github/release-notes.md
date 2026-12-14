@@ -1,20 +1,22 @@
-## 🇬🇧 Thor Weather Card v1.14.0 – comprehensive forecast
+## 🇬🇧 Thor Weather Card v1.15.0 – rule-set forecast (Davis principle)
 
-- **No more "fine weather" while it's raining:** new default forecast model *Zambretti + observations*. Zambretti only looks at air pressure – a rising barometer after a low reads as "fine" even while it is still raining or foggy. The card now corrects it with your rain gauge (rain now / last 3 h), dew-point spread (fog, drizzle, winter low stratus), wind and the forecast. The panel shows the pure Zambretti letter for comparison and explains *why* („Warum diese Prognose?“)
-- **New panel "Comprehensive forecast":** weather model via Open-Meteo (default DWD ICON – ICON-D2 2 km for the next 2 days), **corrected with your station**: temperature bias from the last 24 h, rain and fog nowcast from your sensors
-  - Today / Night / Tomorrow / Day after at a glance, 48 h chart (corrected vs. raw model, rain + probability), next 7 days with sunshine hours
-  - Without a weather entity, frost warning, water balance and the hybrid model use this forecast automatically
-- Options: `forecast_model` (hybrid / zambretti / simple), `openmeteo`, `openmeteo_model`, `show_om_forecast` – all in the visual editor
-- Privacy: the location is rounded to ~1 km; switch off with `openmeteo: false`
+- New forecast model **Rule set (Davis principle)** – `forecast_model: davis`, selectable in the visual editor
+- Uses only your station: pressure and 3 h trend, **wind shift over the last 3 hours** (backing / veering), wind sector, humidity/dew point and rain
+  - Backing wind + falling pressure → warm front approaching, rain within 6–12 h
+  - Veering wind + rising pressure → front has passed, showers, cooler
+- Outlook in three lines like a Davis console: **sky/precipitation**, **temperature** (milder / cooler / frost at night) and **wind** (increasing, easing, veering from … to …)
+- "Why this forecast?" shows every rule that fired plus a rain score (−4 dry … +8 wet); Zambretti letter shown for comparison; new input chip *Wind shift 3 h*
+- Southern hemisphere handled (veer/back mirrored)
 
-## 🇩🇪 Thor Weather Card v1.14.0 – umfassende Prognose
+## 🇩🇪 Thor Weather Card v1.15.0 – Regelwerk-Prognose (Davis-Prinzip)
 
-- **Kein „Schönes Wetter“ mehr bei Dauerregen:** neues Standard-Prognosemodell *Zambretti + Messwerte*. Zambretti schaut nur auf den Luftdruck – steigt er nach einem Tief, heißt das „schön“, auch wenn es noch regnet oder neblig ist. Die Karte korrigiert jetzt mit Regenmesser (Regen jetzt / letzte 3 h), Taupunkt-Abstand (Nebel, Niesel, winterlicher Hochnebel), Wind und Vorhersage. Zum Vergleich wird der reine Zambretti-Buchstabe weiter angezeigt, dazu „Warum diese Prognose?“
-- **Neues Panel „Umfassende Prognose“:** Wettermodell über Open-Meteo (Standard DWD ICON – ICON-D2 mit 2 km für die nächsten 2 Tage), **mit deiner Station korrigiert**: Temperatur-Abweichung der letzten 24 h, Regen- und Nebel-Nowcast aus deinen Sensoren
-  - Heute / Nacht / Morgen / Übermorgen auf einen Blick, 48-h-Diagramm (korrigiert vs. Modell roh, Regen + Wahrscheinlichkeit), nächste 7 Tage mit Sonnenstunden
-  - Ohne Wetter-Entität nutzen Frostwarnung, Wasserbilanz und das Hybrid-Modell automatisch diese Vorhersage
-- Optionen: `forecast_model` (hybrid / zambretti / simple), `openmeteo`, `openmeteo_model`, `show_om_forecast` – alle im visuellen Editor
-- Datenschutz: der Standort wird auf ~1 km gerundet; abschaltbar mit `openmeteo: false`
+- Neues Prognosemodell **Regelwerk (Davis-Prinzip)** – `forecast_model: davis`, im visuellen Editor wählbar
+- Nutzt nur deine Station: Luftdruck und 3-h-Tendenz, **Winddrehung der letzten 3 Stunden** (rückdrehend / rechtsdrehend), Windsektor, Feuchte/Taupunkt und Regen
+  - Rückdrehender Wind + fallender Druck → Warmfront im Anmarsch, Regen in 6–12 h
+  - Rechtsdrehender Wind + steigender Druck → Front ist durch, Schauer, kühler
+- Aussichten in drei Zeilen wie auf einer Davis-Konsole: **Himmel/Niederschlag**, **Temperatur** (milder / kühler / nachts Frost) und **Wind** (nimmt zu, lässt nach, dreht von … auf …)
+- „Warum diese Prognose?“ zeigt jede greifende Regel plus einen Regenwert (−4 trocken … +8 nass); Zambretti-Buchstabe zum Vergleich; neuer Eingangswert *Winddrehung 3 h*
+- Südhalbkugel berücksichtigt (Drehsinn gespiegelt)
 
 **Installieren / aktualisieren · Install / update:** HACS → *Thor Weather Card* → aktualisieren, danach Browser neu laden (Strg+F5).
 
